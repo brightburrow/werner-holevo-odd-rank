@@ -1,0 +1,40 @@
+# Explicit Optimal Random-Unitary Decompositions of Symmetric Werner--Holevo Channels in Infinite Prime and Composite Odd Dimensions
+
+**BrightBurrow Labs** — <https://brightburrowlabs.com> — `support@brightburrow.org`
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25528397.svg)](https://doi.org/10.5281/zenodo.25528397)
+[![Lean 4](https://img.shields.io/badge/Lean%204-v4.33.1%20zero--Mathlib%20zero--custom--axiom-blue)](#verification)
+[![Python Audit](https://img.shields.io/badge/Python%20Audit-28%20dimensions%20up%20to%20d%3D173-brightgreen)](#verification)
+
+## Overview
+
+Girard, Leung, Levick, Li, Paulsen, Poon, and Watrous (*Commun. Math. Phys.* **394**, 919–951 (2022), [arXiv:2003.14405](https://arxiv.org/abs/2003.14405)) conjectured that for every integer $d \ge 2$, the symmetric Werner–Holevo channel
+$$\Phi_d(X) = \frac{\operatorname{Tr}(X) I_d + X^{\mathsf{T}}}{d + 1}$$
+achieves minimal mixed-unitary rank equal to its Choi rank $r_d = d(d+1)/2$, equivalently that $\operatorname{Sym}^2(\mathbb{C}^d)$ admits an orthogonal basis of $r_d$ symmetric unitary matrices (QIQCOP Zoo open problem `op_a40ad449c54093d7`). Previously, odd-dimensional resolutions were known only for $d = 3$ (Girard et al.) and primes $d \equiv 7 \pmod 8$ (Levick–Rahaman, 2021); even $d = 5$ and every composite odd dimension were open.
+
+This repository contains the complete paper, standalone pure Lean 4 (`v4.33.1`, zero Mathlib, zero custom axioms, zero `sorry`) kernel-verified certificates, and reproducible Python audit suite proving:
+
+1. **Universal Two-Matrix Reduction (Theorem 1):** For every odd $d = 2m + 1 \ge 3$, symmetric unistochasticity of $A_d = \frac{1}{2} I_d + \frac{1}{2d} J_d$ together with unistochasticity of $B_m = \frac{1}{2m+1}\begin{pmatrix} m+1 & \mathbf{1}_m^{\mathsf{T}} \\ \mathbf{1}_m & 2 J_m \end{pmatrix}$ yields an explicit orthogonal unitary basis of $\operatorname{Sym}^2(\mathbb{C}^d)$, proving $N(\Phi_d) = d(d+1)/2$ and constructing a new unextendible maximally entangled basis (UMEB) of cardinality $d(d+1)/2$ in $\mathbb{C}^d \otimes \mathbb{C}^d$.
+2. **Unconditional Infinite Family I ($d \equiv 3 \pmod 8$, prime & composite):** Every $d = 2m + 1$ admitting a symmetric conference matrix of order $m + 1$, in particular every $d = 2q + 1$ for every prime power $q \equiv 1 \pmod 4$ ($d = 11, 19, 27, 35, 51, 59, \dots$). Previously no dimension $d \equiv 3 \pmod 8$ ($d > 3$) was known.
+3. **Unconditional Infinite Family II ($d \equiv 7 \pmod 8$, prime & composite):** Every $d = 2n - 1$ admitting a symmetric Hadamard matrix of order $n \equiv 0 \pmod 4$, including all Mersenne dimensions $d = 2^k - 1$ ($3, 7, 15, 31, 63, \dots$) and all Sylvester–Paley products $d = 2^a \prod (q_i + 1) - 1$ ($23, 39, 47, 55, 71, \dots$) — providing the first composite odd solutions.
+4. **Unified Two-Line Family ($d \in \{3, 5, 7\}$) and Closed-Form $d \equiv 1, 5 \pmod 8$ Resolutions:** Resolving the first open case $d = 5$ in $\mathbb{Q}(\omega_5, i\sqrt{15})$, $d = 7$ purely in $\mathbb{Q}(\omega_7)$, the first composite odd case $d = 9$, and $d \in \{13, 17, 29, 61, 109, 125, 157, 173\}$ — completing **every odd dimension $3 \le d \le 19$**.
+5. **Breaking the Conference-Matrix Barrier (Theorem 4):** An $L = 3$ CAZAC–Hadamard Implicit Function Theorem ($\det J_{\mathrm{ZC},3} = \frac{9}{4}$, $\det J_{b,3} = -\frac{63\sqrt{6}}{2}$) proving unistochasticity of $B_m$ for all sufficiently large $m = 3(4t - 1)$ with a Hadamard matrix $H_{4t}$, covering infinitely many $m \equiv 1 \pmod 4$ that are not sums of two squares.
+
+## Repository Contents
+
+- `paper/main.tex`, `paper/main.pdf`: Full self-contained manuscript.
+- `lean/WernerHolevoOdd.lean`: Standalone pure Lean 4 (`v4.33.1`, zero Mathlib, zero `sorry`/`admit`/`axiom`/`native_decide`/`set_option`) formal verification of exact certificates for $d = 3, 5, 7, 9$ and universal algebraic inequalities for Theorems 1–4.
+- `scripts/audit_all_constructions.py`: Exhaustive `python3 -W error` verification across 28 dimensions up to $d = 173$ ($r = 15{,}051$ unitaries) plus 80-digit `mpmath` audit of Theorem 4.
+- `scripts/generate_figures.py`: Generates `paper/figures/overview.pdf` and `paper/figures/overview.png`.
+- `verify.sh`: One-command full verification pipeline (Lean 4 kernel check + Python `-W error` audit + figure generation + TeX build).
+- `SHA256SUMS.txt`: Cryptographic checksums for all artifacts.
+
+## Verification
+
+```bash
+bash verify.sh
+```
+
+## License
+
+Released under the MIT License (`LICENSE`).

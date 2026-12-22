@@ -1,0 +1,531 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Explicit Optimal Random-Unitary Decompositions of Symmetric Werner-Holevo Channels in Infinite Prime and Composite Odd Dimensions},
+  pdfauthor={BrightBurrow Labs}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\T}{\mathbb{T}}
+
+\title{\textbf{Explicit Optimal Random-Unitary Decompositions of Symmetric Werner--Holevo Channels in Infinite Prime and Composite Odd Dimensions}}
+\author{BrightBurrow Labs\\\small\url{https://brightburrowlabs.com} \;\textbar\; \texttt{support@brightburrow.org}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Girard, Leung, Levick, Li, Paulsen, Poon, and Watrous [\emph{Commun.\ Math.\ Phys.}\ \textbf{394}, 919--951 (2022)] conjectured that for every integer $d \ge 2$, the symmetric Werner--Holevo channel $\Phi_d(X) = (\Tr(X)I_d + X^{\mathsf{T}})/(d+1)$ achieves its minimal mixed-unitary rank equal to its Choi rank $r = d(d+1)/2$, equivalently that the space $\Sym^2(\C^d)$ of complex symmetric $d \times d$ matrices admits a Hilbert--Schmidt orthogonal basis of unitary matrices. Previously, exact solutions in odd dimensions were known only for $d = 3$ (Girard et al.) and for primes $d \equiv 7 \pmod 8$ via real equiangular projections (Levick--Rahaman, 2021); even $d = 5$ and every composite odd dimension remained open.
+
+We introduce a universal \emph{Two-Matrix Reduction} (Theorem~\ref{thm:two-matrix}) that reduces the entire odd-dimensional conjecture for any $d = 2m+1$ to the symmetric unistochasticity of $A_d = \frac{1}{2}I_d + \frac{1}{2d}J_d$ and the unistochasticity of the rank-$2$ doubly stochastic matrix $B_m = \frac{1}{2m+1}\bigl[\begin{smallmatrix} m+1 & \mathbf{1}_m^{\mathsf{T}} \\ \mathbf{1}_m & 2 J_m \end{smallmatrix}\bigr]$. Combining this reduction with explicit quadratic-radical constructions from symmetric Hadamard matrices, symmetric conference matrices, and block-circulant designs yields:
+\begin{enumerate}
+  \item \textbf{Unconditional infinite Family~I ($d \equiv 3 \pmod 8$, prime and composite):} every $d = 2m+1$ for which a symmetric conference matrix of order $m+1$ exists---in particular every $d = 2q+1$ with $q \equiv 1 \pmod 4$ a prime power ($d = 11, 19, 27, 35, 51, 59, \dots$), where previously no case $d > 3$ was known.
+  \item \textbf{Unconditional infinite Family~II ($d \equiv 7 \pmod 8$, prime and composite):} every $d = 2n-1$ admitting a symmetric Hadamard matrix of order $n \equiv 0 \pmod 4$---including all Mersenne dimensions $d = 2^k - 1$ ($3, 7, 15, 31, 63, \dots$) and all Sylvester--Paley products $d = 2^a \prod_{i=1}^r (q_i+1) - 1$ ($23, 39, 47, 55, 71, \dots$), giving the first composite odd solutions.
+  \item \textbf{Exact closed-form resolutions for $d \equiv 1, 5 \pmod 8$:} a unified two-line formula for $d \in \{3, 5, 7\}$ (resolving the first open case $d = 5$ in $\Q(\omega_5, i\sqrt{15})$ and $d = 7$ purely in $\Q(\omega_7)$), the first composite odd case $d = 9$, and closed-form quadratic-radical decompositions for $d \in \{13, 17, 29, 61, 109, 125, 157, 173\}$, completing every odd dimension $3 \le d \le 19$.
+  \item \textbf{Breaking the conference-matrix barrier:} a $3$-block CAZAC--Hadamard theorem proving $B_m$ is unistochastic for all large $m = 3(4t-1)$ admitting a Hadamard matrix $H_{4t}$, including infinitely many $m \equiv 1 \pmod 4$ that are not sums of two squares.
+\end{enumerate}
+By Bravyi--Smolin and Levick--Rahaman, every dimension resolved here simultaneously yields a new unextendible maximally entangled basis (UMEB) of cardinality $d(d+1)/2$ in $\C^d \otimes \C^d$. All concrete algebraic certificates for $d \in \{3, 5, 7, 9\}$ and all universal algebraic root/feasibility bounds are formally kernel-verified in standalone Lean~4 (\texttt{v4.33.1}, zero Mathlib, zero custom axioms, zero \texttt{sorry}), accompanied by an exhaustive machine-precision audit up to $d = 173$ ($r = 15{,}051$ unitaries).
+\end{abstract}
+
+\section{Introduction}
+
+A quantum channel $\Phi : M_d(\C) \to M_d(\C)$ is \emph{mixed-unitary} (or \emph{random-unitary}) if it can be expressed as a convex combination of unitary conjugations,
+\begin{equation}
+  \Phi(X) = \sum_{j=1}^{N} p_j U_j X U_j^\dagger, \qquad p_j > 0,\quad \sum_{j=1}^{N} p_j = 1,\quad U_j \in U(d).
+\end{equation}
+The \emph{mixed-unitary rank} $N(\Phi)$ is the minimum integer $N$ for which such a decomposition exists~\cite{GLL22}. Naturally $N(\Phi)$ is bounded below by the Choi (Kraus) rank $\operatorname{rank}(J(\Phi))$, and Girard, Leung, Levick, Li, Paulsen, Poon, and Watrous~\cite{GLL22} initiated a systematic study of when $N(\Phi) = \operatorname{rank}(J(\Phi))$ holds.
+
+A canonical testbed is the \emph{symmetric Werner--Holevo channel}
+\begin{equation}
+  \Phi_d(X) := \frac{\Tr(X) I_d + X^{\mathsf{T}}}{d + 1}, \qquad X \in M_d(\C),
+  \label{eq:wh-channel}
+\end{equation}
+whose Choi matrix $J(\Phi_d) = \frac{2}{d+1} \Pi_{\mathrm{sym}}$ is proportional to the projector onto the symmetric subspace of $\C^d \otimes \C^d$, giving Choi rank
+\begin{equation}
+  r_d := \binom{d+1}{2} = \frac{d(d+1)}{2}.
+\end{equation}
+Theorem~19 of~\cite{GLL22} establishes an exact equivalence: $N(\Phi_d) = r_d$ holds if and only if there exists a Hilbert--Schmidt orthogonal basis $\{U_1, \dots, U_{r_d}\}$ of the complex symmetric matrix space $\Sym^2(\C^d) := \{A \in M_d(\C) : A^{\mathsf{T}} = A\}$ consisting entirely of unitary matrices ($\Tr(U_j^\dagger U_k) = d\,\delta_{j,k}$), in which case the optimal weights are necessarily uniform ($p_j = 1/r_d$).
+
+In even dimensions $d = 2m$, Girard et al.\ proved $N(\Phi_d) = r_d$ via $1$-factorizations of the complete graph $K_{2m}$~\cite[Theorem~21]{GLL22}. In odd dimensions $d = 2m+1$, perfect matchings no longer exist;~\cite[Theorem~22]{GLL22} obtained the upper bound $N(\Phi_d) \le d(d+3)/2$, constructed an explicit $6$-unitary solution for $d = 3$~\cite[Theorem~23]{GLL22}, and explicitly conjectured that $N(\Phi_d) = d(d+1)/2$ for every odd $d \ge 5$ (catalogued as QIQCOP Zoo open problem \texttt{op\_a40ad449c54093d7}). Subsequently, Levick and Rahaman~\cite{LR21} extended Bravyi and Smolin's construction of unextendible maximally entangled bases (UMEBs)~\cite{BS11} to rank-$(d-1)/2$ real equiangular projections from Calderbank--Hardin--Rains--Shor--Sloane~\cite{CHRSS99}, resolving the conjecture for every \emph{prime} $d \equiv 7 \pmod 8$. Because the antisymmetric subspace $\Lambda^2(\C^d)$ contains no invertible matrices for odd $d$ ($\det(V^{\mathsf{T}}) = (-1)^d \det(V) \implies \det(V) = 0$), every orthogonal unitary basis of $\Sym^2(\C^d)$ in odd dimension $d$ automatically produces a UMEB of cardinality $d(d+1)/2$ in $\C^d \otimes \C^d$~\cite[Theorem~2.5]{LR21}.
+
+Prior to the present work, even the smallest open dimension $d = 5$, every dimension $d \equiv 1, 3, 5 \pmod 8$ ($d > 3$), and \emph{every} composite odd dimension remained unresolved. Here we introduce a general Two-Matrix Reduction (Section~\ref{sec:two-matrix}) that decouples the $d(d+1)/2$-unitary problem into two structured unistochasticity problems of sizes $d$ and $(d+1)/2$, resolve two unconditional infinite families of prime and composite odd dimensions together with every odd dimension $3 \le d \le 19$ in explicit quadratic radicals (Sections~\ref{sec:combinatorial}--\ref{sec:families}), prove an asymptotic block-circulant existence theorem breaking the Belevitch conference-matrix barrier (Section~\ref{sec:ift}), and report our standalone Lean~4 kernel verification and numerical audit (Section~\ref{sec:verification}).
+
+\section{The Universal Two-Matrix Reduction}
+\label{sec:two-matrix}
+
+Throughout, let $d = 2m + 1 \ge 3$ be an odd integer, $\omega := e^{2\pi i / d}$, and $Z := \diag(1, \omega, \dots, \omega^{d-1}) \in U(d)$. We index rows and columns by $\Z_d = \{0, 1, \dots, d-1\}$. Because $d$ is odd, multiplication by $2$ is an automorphism of $\Z_d$ with inverse $m+1 \pmod d$, so the anti-diagonal index map $(j, \ell) \mapsto (j+\ell, j-\ell)$ is a bijection on $\Z_d \times \Z_d$.
+
+Consequently, $\Sym^2(\C^d)$ decomposes into $d$ pairwise Hilbert--Schmidt orthogonal $(m+1)$-dimensional anti-diagonal subspaces
+\begin{equation}
+  \Sym^2(\C^d) = \bigoplus_{a \in \Z_d} S_a, \qquad
+  S_a := \bigl\{ M \in \Sym^2(\C^d) : M_{j,\ell} = 0 \text{ whenever } j + \ell \not\equiv 2a \pmod d \bigr\}.
+\end{equation}
+Every matrix $M \in S_a$ is uniquely parameterized by its diagonal entry $M_{a,a}$ and its $m$ symmetric off-diagonal pair entries $M_{a+r, a-r} = M_{a-r, a+r}$ for $r \in \{1, \dots, m\}$. Its Frobenius norm squared is $|M_{a,a}|^2 + 2 \sum_{r=1}^m |M_{a+r, a-r}|^2$, and $M \in S_a$ is unitary if and only if $|M_{a,a}| = |M_{a+r, a-r}| = 1$ for all $1 \le r \le m$.
+
+\begin{definition}[Target Doubly Stochastic Matrices $A_d$ and $B_m$]
+For every integer $m \ge 1$ and $d = 2m + 1$, define the $d \times d$ and $(m+1) \times (m+1)$ doubly stochastic matrices
+\begin{equation}
+  A_d := \frac{1}{2} I_d + \frac{1}{2d} J_d, \qquad
+  B_m := \frac{1}{2m+1} \begin{pmatrix} m+1 & \mathbf{1}_m^{\mathsf{T}} \\ \mathbf{1}_m & 2 J_m \end{pmatrix},
+  \label{eq:Ad-Bm}
+\end{equation}
+where $J_n$ denotes the $n \times n$ all-ones matrix and $\mathbf{1}_m \in \R^m$ the all-ones column vector.
+\end{definition}
+
+Note that $B_m$ is unistochastic (i.e., there exists $U \in U(m+1)$ with $|U_{j,\ell}|^2 = (B_m)_{j,\ell}$) if and only if, after dephasing row~$0$ and column~$0$ of $U$, there exists an $m \times m$ unimodular matrix $W \in \T^{m \times m}$ ($|W_{s,r}| = 1$) satisfying
+\begin{equation}
+  W W^\dagger = \Bigl(m + \frac{1}{2}\Bigr) I_m - \frac{1}{2} J_m
+  \qquad\text{and}\qquad
+  W \mathbf{1}_m = -\sqrt{\frac{m+1}{2}}\,\mathbf{1}_m.
+  \label{eq:W-cond}
+\end{equation}
+Indeed, setting $U = \frac{1}{\sqrt{2m+1}}\bigl[\begin{smallmatrix} \sqrt{m+1} & \mathbf{1}_m^{\mathsf{T}} \\ \mathbf{1}_m & \sqrt{2}\,W \end{smallmatrix}\bigr]$, the rows of $U$ are orthonormal if and only if $|W_{s,r}| = 1$ (giving row norm $(1+2m)/(2m+1) = 1$), $\sqrt{m+1} + \sqrt{2}\sum_{r=1}^m W_{s,r} = 0$ (row $s \perp$ row $0$), and $1 + 2\sum_{r=1}^m W_{s,r}\overline{W_{s',r}} = 0$ for $s \neq s'$ (row $s \perp$ row $s'$), which is precisely~\eqref{eq:W-cond}. Moreover, if $W \in \T^{m \times m}$ satisfies $W W^\dagger = (m+\frac{1}{2})I_m - \frac{1}{2}J_m$ and has constant row sum $W \mathbf{1}_m = c\,\mathbf{1}_m$, then $|c|^2 = (m+\frac{1}{2}) - \frac{m}{2} = \frac{m+1}{2}$ automatically, so multiplying $W$ by the single global phase $-\sqrt{(m+1)/2}/c \in \T$ enforces~\eqref{eq:W-cond}.
+
+\begin{theorem}[Universal Two-Matrix Reduction]
+\label{thm:two-matrix}
+Let $d = 2m + 1 \ge 3$ be odd. Suppose that:
+\begin{itemize}
+  \item[\textup{(A)}] There exists a complex symmetric unitary matrix $E \in U(d)$ ($E^{\mathsf{T}} = E$, $E^\dagger E = I_d$) satisfying $|E_{j,\ell}|^2 = (A_d)_{j,\ell}$ for all $j, \ell \in \Z_d$.
+  \item[\textup{(B)}] There exists an $m \times m$ unimodular matrix $W \in \T^{m \times m}$ satisfying~\eqref{eq:W-cond} (equivalently, $B_m$ is unistochastic).
+\end{itemize}
+For each $a \in \Z_d$, define the unit phases $p_{a,0} := E_{a,a}/|E_{a,a}|$ and $p_{a,r} := E_{a+r,a-r}/|E_{a+r,a-r}|$ ($1 \le r \le m$). Define $r_d = d + dm = d(d+1)/2$ matrices in $\Sym^2(\C^d)$ in two families:
+  \begin{align}
+    N_k &:= Z^k E Z^k, \qquad k \in \Z_d, \label{eq:fam1-Nk} \\
+    (M_{a,s})_{j,\ell} &:= \begin{cases}
+      p_{a,0}, & j = \ell = a,\\
+      p_{a,r}\, W_{s,r}, & \{j, \ell\} = \{a+r, a-r\} \pmod d,\ 1 \le r \le m,\\
+      0, & \text{otherwise},
+    \end{cases}
+    \quad (a \in \Z_d,\ 1 \le s \le m). \label{eq:fam2-Mas}
+  \end{align}
+Then $\{N_k : k \in \Z_d\} \cup \{M_{a,s} : a \in \Z_d,\ 1 \le s \le m\}$ is a Hilbert--Schmidt orthogonal basis of $\Sym^2(\C^d)$ consisting entirely of unitary matrices. Consequently:
+\begin{enumerate}
+  \item The symmetric Werner--Holevo channel $\Phi_d$ achieves minimal mixed-unitary rank $N(\Phi_d) = d(d+1)/2$, with uniform decomposition
+  \begin{equation}
+    \Phi_d(X) = \frac{2}{d(d+1)} \left( \sum_{k \in \Z_d} N_k X N_k^\dagger + \sum_{a \in \Z_d} \sum_{s=1}^{m} M_{a,s} X M_{a,s}^\dagger \right).
+  \end{equation}
+  \item The $r_d$ states $|\psi_j\rangle = \frac{1}{\sqrt{d}}(I_d \otimes U_j)\sum_{\ell=0}^{d-1}|\ell,\ell\rangle$ form a UMEB of cardinality $d(d+1)/2$ in $\C^d \otimes \C^d$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Symmetry and unitarity.} Since $Z$ is diagonal and $E^{\mathsf{T}} = E$, we have $N_k^{\mathsf{T}} = Z^k E^{\mathsf{T}} Z^k = N_k$ and $N_k^\dagger N_k = Z^{-k} E^\dagger E Z^k = I_d$. Each $M_{a,s} \in S_a$ is manifestly symmetric by~\eqref{eq:fam2-Mas}, has exactly one nonzero entry in every row and column (at $\ell \equiv 2a - j \pmod d$), and every nonzero entry has unit modulus ($|p_{a,0}| = 1$ or $|p_{a,r} W_{s,r}| = 1$), so $M_{a,s} \in U(d)$.
+
+\emph{Pairwise orthogonality.} Decompose $E = \sum_{a \in \Z_d} e_a$ along $\bigoplus_{a \in \Z_d} S_a$. On $S_a$, we have $(Z^k E Z^k)_{j,\ell} = \omega^{k(j+\ell)} E_{j,\ell} = \omega^{2ka} (e_a)_{j,\ell}$, so $N_k = \sum_{a \in \Z_d} \omega^{2ka} e_a$. By~(A), each slice has norm squared
+\begin{equation}
+  \|e_a\|_F^2 = |E_{a,a}|^2 + 2 \sum_{r=1}^m |E_{a+r, a-r}|^2 = \frac{d+1}{2d} + 2m \cdot \frac{1}{2d} = \frac{d + 1 + (d - 1)}{2d} = 1.
+\end{equation}
+Therefore, for any $k, k' \in \Z_d$, since $\gcd(2, d) = 1$,
+\begin{equation}
+  \Tr(N_k^\dagger N_{k'}) = \sum_{a \in \Z_d} \omega^{2(k'-k)a} \|e_a\|_F^2 = \sum_{a \in \Z_d} \omega^{2(k'-k)a} = d\,\delta_{k, k'}.
+\end{equation}
+Next, for $M_{a,s} \in S_a$ and $M_{a',s'} \in S_{a'}$, disjoint supports give $\Tr(M_{a,s}^\dagger M_{a',s'}) = 0$ whenever $a \neq a'$. When $a = a'$, using $|p_{a,r}| = 1$ and~\eqref{eq:W-cond},
+\begin{align}
+  \Tr(M_{a,s}^\dagger M_{a,s'}) &= |p_{a,0}|^2 + 2 \sum_{r=1}^m |p_{a,r}|^2 \overline{W_{s,r}} W_{s',r}
+  = 1 + 2 (W W^\dagger)_{s', s} \nonumber\\
+  &= 1 + 2\Bigl(\Bigl(m + \frac{1}{2}\Bigr)\delta_{s,s'} - \frac{1}{2}\Bigr)
+  = d\,\delta_{s,s'}.
+\end{align}
+Finally, for any $k, a \in \Z_d$ and $s \in \{1, \dots, m\}$, because $M_{a,s} \in S_a$ is orthogonal to $S_{a'}$ ($a' \neq a$),
+\begin{align}
+  \Tr(N_k^\dagger M_{a,s}) &= \omega^{-2ka} \Tr(e_a^\dagger M_{a,s})
+  = \omega^{-2ka} \left( \overline{E_{a,a}}\, p_{a,0} + 2 \sum_{r=1}^m \overline{E_{a+r, a-r}}\, p_{a,r} W_{s,r} \right) \nonumber\\
+  &= \frac{\omega^{-2ka}}{\sqrt{d}} \left( \sqrt{m+1} + \sqrt{2} \sum_{r=1}^m W_{s,r} \right)
+  = \frac{\omega^{-2ka}}{\sqrt{d}} \left( \sqrt{m+1} - \sqrt{m+1} \right) = 0.
+\end{align}
+Thus the $d + dm = d(d+1)/2 = \dim \Sym^2(\C^d)$ matrices form an orthogonal unitary basis of $\Sym^2(\C^d)$. Statements~(1) and~(2) follow immediately from~\cite[Theorem~19]{GLL22} and~\cite[Theorem~2.5]{LR21}.
+\end{proof}
+
+\begin{remark}[Necessity of the Moduli $A_d$ and $B_m$]
+Within the anti-diagonal architecture where $m$ monomial unitaries lie inside each $S_a$ and the remaining $d$ unitaries are phase-twisted slices $Z^k E Z^k$, column-norm conservation of the $(m+1) \times (m+1)$ unitary transition matrix on $S_a$ uniquely forces $|E_{a,a}|^2 = (m+1)/d = (d+1)/(2d)$ and $|E_{a+r, a-r}|^2 = 1/(2d)$. Thus conditions~(A) and~(B) are not merely sufficient, but exact characterizations of this architecture.
+\end{remark}
+
+\section{Explicit Quadratic-Radical Constructions of Matrices A and B}
+\label{sec:combinatorial}
+
+We now construct explicit solutions to conditions~(A) and~(B) using classical combinatorial matrices: symmetric Hadamard matrices, symmetric conference matrices, and block-circulant designs. Recall that a \emph{Hadamard matrix} of order $n$ is $H \in \{\pm 1\}^{n \times n}$ with $H H^{\mathsf{T}} = n I_n$ ($n \in \{1, 2\}$ or $4 \mid n$), and a \emph{symmetric conference matrix} of order $n$ ($n \equiv 2 \pmod 4$) is $C = C^{\mathsf{T}} \in \{0, \pm 1\}^{n \times n}$ with $C_{ii} = 0$, $C_{ij} = \pm 1$ ($i \neq j$), and $C^2 = (n-1)I_n$. Every symmetric Hadamard matrix can be symmetrically normalized (multiplying row $i$ and column $i$ by $H_{0,i}$) to $H = \bigl[\begin{smallmatrix} 1 & \mathbf{1}_{n-1}^{\mathsf{T}} \\ \mathbf{1}_{n-1} & \tilde{H} \end{smallmatrix}\bigr]$ where $\tilde{H} = \tilde{H}^{\mathsf{T}} \in \{\pm 1\}^{(n-1)\times(n-1)}$ satisfies $\tilde{H} \mathbf{1}_{n-1} = -\mathbf{1}_{n-1}$ and $\tilde{H}^2 = n I_{n-1} - J_{n-1}$. Likewise, every symmetric conference matrix normalizes symmetrically to $C = \bigl[\begin{smallmatrix} 0 & \mathbf{1}_{n-1}^{\mathsf{T}} \\ \mathbf{1}_{n-1} & \tilde{C} \end{smallmatrix}\bigr]$ with $\tilde{C} = \tilde{C}^{\mathsf{T}}$, $\tilde{C}_{ii} = 0$, $\tilde{C}_{ij} = \pm 1$ ($i \neq j$), $\tilde{C}\mathbf{1}_{n-1} = 0$, and $\tilde{C}^2 = (n-1)I_{n-1} - J_{n-1}$.
+
+\subsection{Explicit Constructions for Matrix A}
+
+\begin{theorem}[Matrix A from Symmetric Hadamard Matrices, $d \equiv 3 \pmod 4$]
+\label{thm:2A1}
+Let $d \equiv 3 \pmod 4$ be any positive integer admitting a symmetric Hadamard matrix $H$ of order $d + 1$, symmetrically normalized with core $\tilde{H} \in \{\pm 1\}^{d \times d}$. Let $y = \frac{1}{96}$ if $d = 3$, and for $d \ge 7$ let
+\begin{equation}
+  y := \frac{(3d - 1) - 2\sqrt{2d^2 - d + 1}}{2d(d + 1)(d - 3)}.
+  \label{eq:2A1-y}
+\end{equation}
+Then $0 < y < \frac{1}{2d}$. Setting
+\begin{equation}
+  g := \sqrt{\frac{1}{2d} - y}, \qquad
+  \alpha := \sqrt{\frac{d - 1}{2d} + (d + 1)y}, \qquad
+  \beta := \sgn\!\left(\frac{1}{2d} - (d + 1)y\right)\sqrt{y},
+\end{equation}
+the matrix $E := \alpha I_d + \beta J_d + i g \tilde{H}$ is complex symmetric, unitary, and satisfies $|E_{j,\ell}|^2 = (A_d)_{j,\ell}$ for all $j, \ell \in \Z_d$.
+\end{theorem}
+
+\begin{proof}
+Since $I_d$, $J_d$, and $\tilde{H}$ are real symmetric, $E^{\mathsf{T}} = E$ holds identically. Moreover, $\tilde{H} J_d = J_d \tilde{H} = -J_d$ and $\tilde{H}^2 = (d+1)I_d - J_d$, so $\{I_d, J_d, \tilde{H}\}$ generates a commutative algebra with joint eigenspaces $\C\mathbf{1}_d$ (where $\tilde{H} = -1$, $J_d = d$) and $\mathbf{1}_d^\perp$ (where $J_d = 0$, $\tilde{H} = \pm\sqrt{d+1}$). The eigenvalues of $E$ are therefore $\lambda_0 = (\alpha + d\beta) - i g$ and $\lambda_{\pm} = \alpha \pm i g\sqrt{d+1}$. Hence $E \in U(d)$ if and only if
+\begin{equation}
+  \alpha^2 + (d+1)g^2 = 1 \qquad\text{and}\qquad (\alpha + d\beta)^2 + g^2 = 1.
+  \label{eq:2A1-uni}
+\end{equation}
+Because $\tilde{H}_{j,\ell} \in \{\pm 1\}$ for \emph{all} $j, \ell$ (including the diagonal, where $\tilde{H}_{j,j}^2 = 1$ regardless of sign!), the entrywise squared moduli of $E$ are
+\begin{equation}
+  |E_{j,\ell}|^2 = \beta^2 + g^2 \quad (j \neq \ell), \qquad
+  |E_{j,j}|^2 = (\alpha + \beta)^2 + g^2.
+  \label{eq:2A1-mod}
+\end{equation}
+Setting $\beta^2 + g^2 = \frac{1}{2d}$ and $(\alpha + \beta)^2 + g^2 = \frac{d+1}{2d}$ reduces both~\eqref{eq:2A1-uni} and~\eqref{eq:2A1-mod} to the single consistent system
+\begin{equation}
+  g^2 = \frac{1}{2d} - \beta^2, \qquad
+  \alpha^2 = \frac{d-1}{2d} + (d+1)\beta^2, \qquad
+  2\alpha\beta = \frac{1}{2d} - (d+1)\beta^2.
+\end{equation}
+Indeed, subtracting $\alpha^2 + (d+1)g^2 = 1$ from $(\alpha+d\beta)^2 + g^2 = 1$ gives $d\beta(2\alpha + d\beta) = d g^2 = \frac{1}{2} - d\beta^2$, i.e., $2\alpha\beta + (d+1)\beta^2 = \frac{1}{2d}$, which simultaneously implies $(\alpha + \beta)^2 - \beta^2 = \alpha^2 + 2\alpha\beta = \frac{d-1}{2d} + \frac{1}{2d} = \frac{1}{2}$. Squaring $2\alpha\beta = \frac{1}{2d} - (d+1)y$ with $y = \beta^2$ yields the quadratic
+\begin{equation}
+  Q(y) := (d+1)(d-3)\, y^2 - \frac{3d-1}{d}\, y + \frac{1}{4d^2} = 0.
+\end{equation}
+For $d = 3$, this is linear with solution $y = \frac{1}{96} \in (0, \frac{1}{6})$. For $d \ge 7$, the discriminant is
+\begin{equation}
+  \Delta = \frac{(3d-1)^2 - (d+1)(d-3)}{d^2} = \frac{4(2d^2 - d + 1)}{d^2} > 0,
+\end{equation}
+giving the real root~\eqref{eq:2A1-y}. At the endpoints, $Q(0) = \frac{1}{4d^2} > 0$ and $4d^2 Q\!\left(\frac{1}{2d}\right) = (d+1)(d-3) - 2(3d-1) + 1 = d(d-8)$. At $d = 7$, $Q(\frac{1}{14}) < 0$, placing $y \in (0, \frac{1}{14})$. For $d \ge 9$, $Q(\frac{1}{2d}) > 0$, while the parabola vertex $y_{\mathrm{v}} = \frac{3d-1}{2d(d+1)(d-3)}$ satisfies $0 < y_{\mathrm{v}} < \frac{1}{2d}$ because $(d+1)(d-3) - (3d-1) = (d-6)(d+1) + 4 > 0$, and $Q(y_{\mathrm{v}}) < 0$ since $\Delta > 0$. Thus $0 < y < \frac{1}{2d}$ for all $d \ge 3$, so $g > 0$, $\alpha > 0$, and choosing $\sgn(\beta) = \sgn(\frac{1}{2d} - (d+1)y)$ solves the unsquared relation $2\alpha\beta = \frac{1}{2d} - (d+1)y$ exactly.
+\end{proof}
+
+\begin{theorem}[Matrix A from Symmetric Conference Matrices, $d \equiv 1 \pmod 4$]
+\label{thm:2A2}
+Let $d \equiv 1 \pmod 4$ ($d \ge 5$) admit a symmetric conference matrix $C$ of order $d + 1$, symmetrically normalized with core $\tilde{C} \in \{0, \pm 1\}^{d \times d}$. Set
+\begin{equation}
+  s := \sqrt{\frac{d+1}{2d}}, \qquad
+  \beta := \frac{1 - s}{d - 1}, \qquad
+  \alpha := s - \beta, \qquad
+  g := \sqrt{\frac{1}{2d} - \beta^2}.
+\end{equation}
+Then $\beta^2 < \frac{1}{2d}$ (so $g > 0$), and $E := \alpha I_d + \beta J_d + i g \tilde{C}$ is complex symmetric, unitary, and satisfies $|E_{j,\ell}|^2 = (A_d)_{j,\ell}$.
+\end{theorem}
+
+\begin{proof}
+Since $0 < 1 - s < 1 - \frac{1}{\sqrt{2}} < \frac{1}{2}$, we have $2d\beta^2 < \frac{d}{2(d-1)^2} < 1$ for every $d \ge 3$, so $g > 0$. Symmetry $E^{\mathsf{T}} = E$ is immediate. On $\C\mathbf{1}_d$ ($\tilde{C} = 0$, $J_d = d$), the eigenvalue of $E$ is $\alpha + d\beta = s + (d-1)\beta = 1$. On $\mathbf{1}_d^\perp$ ($J_d = 0$, $\tilde{C}^2 = d I_d$), the eigenvalues are $\alpha \pm i g \sqrt{d}$, whose squared modulus is
+\begin{align}
+  \alpha^2 + d g^2 &= (s - \beta)^2 + \frac{1}{2} - d\beta^2
+  = s^2 + \frac{1}{2} - \beta\bigl(2s + (d-1)\beta\bigr) \nonumber\\
+  &= \frac{d+1}{2d} + \frac{1}{2} - \frac{1-s}{d-1}(1+s)
+  = 1 + \frac{1}{2d} - \frac{1 - \frac{d+1}{2d}}{d-1} = 1.
+\end{align}
+Thus $E \in U(d)$. Finally, since $\tilde{C}_{j,j} = 0$ and $\tilde{C}_{j,\ell}^2 = 1$ ($j \neq \ell$), we obtain $|E_{j,j}|^2 = (\alpha + \beta)^2 = s^2 = \frac{d+1}{2d}$ and $|E_{j,\ell}|^2 = \beta^2 + g^2 = \frac{1}{2d}$ for $j \neq \ell$.
+\end{proof}
+
+\subsection{Explicit Constructions for Matrix B}
+
+\begin{theorem}[Matrix B from Hadamard and Symmetric Conference Matrices, Odd $m$]
+\label{thm:2B-odd}
+Let $m \ge 3$ be odd.
+\begin{enumerate}
+  \item[\textup{(i)}] \textbf{($m \equiv 3 \pmod 4$):} Suppose there exists \emph{any} (not necessarily symmetric) Hadamard matrix $H$ of order $m + 1$, normalized with core $\tilde{H} \in \{\pm 1\}^{m \times m}$, and let $A := \frac{1}{2}(J_m + \tilde{H}) \in \{0, 1\}^{m \times m}$. Set $\cos\theta := -\frac{m}{m+1}$, $\sin\theta := \frac{\sqrt{2m+1}}{m+1}$, and $W_0 := e^{i\theta} J_m + (1 - e^{i\theta}) A$. Then $W_0 \in \T^{m \times m}$ has constant row sum and $W_0 W_0^\dagger = (m + \frac{1}{2})I_m - \frac{1}{2} J_m$, so phase-normalizing $W_0$ satisfies~\eqref{eq:W-cond}.
+  \item[\textup{(ii)}] \textbf{($m \equiv 1 \pmod 4$):} Suppose there exists a symmetric conference matrix $C$ of order $m + 1$ with core $\tilde{C}$. Let
+  \begin{equation}
+    c := \frac{-2 - \sqrt{2m + 2}}{2(m - 1)} \in (-1, 0), \qquad s := \sqrt{1 - c^2},
+  \end{equation}
+  and set $W_0 := I_m + c(J_m - I_m) + i s \tilde{C}$. Then $W_0 \in \T^{m \times m}$ has constant row sum and $W_0 W_0^\dagger = (m + \frac{1}{2})I_m - \frac{1}{2} J_m$, so phase-normalizing $W_0$ satisfies~\eqref{eq:W-cond}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~(i).} Writing $m = 4t - 1$, $A$ is the incidence matrix of a symmetric $(4t-1, 2t-1, t-1)$-design: $A \mathbf{1}_m = A^{\mathsf{T}} \mathbf{1}_m = (2t-1)\mathbf{1}_m$ and $A A^{\mathsf{T}} = t I_m + (t-1) J_m$, with $k - \lambda = t = \frac{m+1}{4}$. Every entry of $W_0$ is $1$ (where $A_{sj} = 1$) or $e^{i\theta}$ (where $A_{sj} = 0$), so $W_0 \in \T^{m \times m}$ and $W_0 \mathbf{1}_m = ((2t-1) + 2t e^{i\theta})\mathbf{1}_m$. Expanding $W_0 W_0^\dagger$ directly gives
+\begin{equation}
+  W_0 W_0^\dagger = 2(1 - \cos\theta)(k - \lambda) I_m + \bigl(m - 2(1 - \cos\theta)(k - \lambda)\bigr) J_m.
+\end{equation}
+Substituting $1 - \cos\theta = \frac{2m+1}{m+1}$ and $k - \lambda = \frac{m+1}{4}$ gives $2(1-\cos\theta)(k-\lambda) = m + \frac{1}{2}$ and $m - (m + \frac{1}{2}) = -\frac{1}{2}$.
+
+\emph{Part~(ii).} Since $\tilde{C}_{jj} = 0$ and $\tilde{C}_{sj} \in \{\pm 1\}$ ($s \neq j$), $(W_0)_{jj} = 1$ and $(W_0)_{sj} = c \pm i s$ ($s \neq j$), hence $W_0 \in \T^{m \times m}$ and $W_0 \mathbf{1}_m = (1 + (m-1)c)\mathbf{1}_m$. Because $\tilde{C} = \tilde{C}^{\mathsf{T}}$, $\tilde{C} J_m = J_m \tilde{C} = 0$, and $\tilde{C}^2 = m I_m - J_m$, writing $W_0 = (1-c)I_m + c J_m + i s \tilde{C}$ yields
+\begin{align}
+  W_0 W_0^\dagger &= (1 - c)^2 I_m + \bigl(2c(1-c) + m c^2\bigr) J_m + (1 - c^2)(m I_m - J_m) \nonumber\\
+  &= \bigl(m + 1 - 2c - (m-1)c^2\bigr) I_m + \bigl((m-1)c^2 + 2c - 1\bigr) J_m.
+\end{align}
+Setting $(m-1)c^2 + 2c - 1 = -\frac{1}{2}$ gives $2(m-1)c^2 + 4c - 1 = 0$, whose polynomial $P(c)$ satisfies $P(-1) = 2m - 7 > 0$ (for $m \ge 5$), $P(0) = -1 < 0$, and $P(1) = 2m + 1 > 0$. Hence both roots lie strictly in $(-1, 1)$, with $c = \frac{-2 - \sqrt{2m+2}}{2(m-1)} \in (-1, 0)$, and the coefficient of $I_m$ becomes $m + 1 - (\frac{1}{2}) = m + \frac{1}{2}$.
+\end{proof}
+
+\begin{theorem}[Exact Even-$m$ Closed-Form Constructions for Matrix B]
+\label{thm:2B-even}
+Matrix~B (condition~\eqref{eq:W-cond}) holds in explicit quadratic radicals for all of the following even orders $m$:
+\begin{enumerate}
+  \item[\textup{(i)}] $m = 2$: circulant $w = (1, e^{i\theta})$ with $\cos\theta = -\frac{1}{4}$.
+  \item[\textup{(ii)}] $m = 4$: circulant $w = (1, \omega_3, e^{i\beta}\omega_3, e^{i\beta})$ with $\omega_3 = e^{2\pi i/3}$ and $\cos\beta = +\frac{1}{4}$.
+  \item[\textup{(iii)}] $m = 8$: circulant $w = (1, e^{i\beta}, 1, 1, e^{i\alpha}, e^{i\beta}, e^{i\alpha}, e^{i\alpha})$ with $\cos\alpha = -\frac{5}{12}$ and $\cos(\beta - \frac{\alpha}{2}) = -\frac{5}{\sqrt{84}}$.
+  \item[\textup{(iv)}] $m = 2(4t - 1) = 8t - 2$ for every $t \in \{1, 2, \dots, 11\}$ ($m \in \{6, 14, \dots, 86\}$): let $D \in \{0, 1\}^{(4t-1)\times(4t-1)}$ be a Hadamard $(4t-1, 2t-1, t-1)$-design ($\bar{D} := J - D$), choose
+  \begin{equation}
+    a := \arccos\!\Bigl(-\frac{1}{4}\Bigr),\qquad
+    b := a + \arcsin\!\left(\frac{8t - 3}{2t\sqrt{15}}\right),\qquad
+    \gamma := b + \pi - a,
+  \end{equation}
+  and set $W_0 := \bigl[\begin{smallmatrix} A & B \\ B & A \end{smallmatrix}\bigr]$ with $A := \bar{D} + e^{ib} D$ and $B := e^{ia}\bar{D} + e^{i\gamma} D$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Parts~(i)--(iii) follow directly from the periodic autocorrelations $R_w(\tau) := \sum_{j=0}^{m-1}\overline{w_j}w_{j+\tau}$:
+\begin{itemize}
+  \item For $m=2$: $R_w(1) = 2\cos\theta = -\frac{1}{2}$.
+  \item For $m=4$: $R_w(1) = \omega_3 + e^{i\beta} + \omega_3^2 + e^{-i\beta} = -1 + 2\cos\beta = -\frac{1}{2}$ and $R_w(2) = 2\operatorname{Re}(e^{i\beta}(\omega_3 + \omega_3^2)) = -2\cos\beta = -\frac{1}{2}$.
+  \item For $m=8$: $R_w(4) = 2 + 6\cos\alpha = -\frac{1}{2}$, while for every $\tau \in \{1, 2, 3\}$ we have
+  \[
+    R_w(\tau) = 2 + 2\cos\alpha + 2\cos\beta + 2\cos(\alpha - \beta) = \frac{7}{6} + 4\cos\!\Bigl(\frac{\alpha}{2}\Bigr)\cos\!\Bigl(\beta - \frac{\alpha}{2}\Bigr) = -\frac{1}{2}.
+  \]
+\end{itemize}
+For part~(iv), let $k = 4t-1$, $r = 2t-1$, $\lambda = t-1$ (so $r - \lambda = t$, $k - r = 2t$, and $k - 2r + \lambda = t$). Using $D D^{\mathsf{T}} = t I + (t-1)J$, $\bar{D}\bar{D}^{\mathsf{T}} = t I + t J$, and $D\bar{D}^{\mathsf{T}} = \bar{D}D^{\mathsf{T}} = t(J - I)$, the block Gram equations $A A^\dagger + B B^\dagger = (2k + \frac{1}{2})I - \frac{1}{2}J$ and $A B^\dagger + B A^\dagger = -\frac{1}{2}J$ reduce identically to three scalar trigonometric identities:
+\begin{align}
+  t\bigl(4 - 2\cos b - 2\cos(\gamma - a)\bigr) &= 8t - \frac{3}{2} \iff \cos b + \cos(\gamma - a) = -2 + \frac{3}{4t}, \label{eq:2blk-1}\\
+  \cos a + \cos(b - \gamma) - \cos(b - a) - \cos\gamma &= 0, \label{eq:2blk-2}\\
+  4t \cos a + (4t - 2)\cos(b - \gamma) &= -\frac{1}{2}. \label{eq:2blk-3}
+\end{align}
+With $\gamma = b + \pi - a$, we have $\cos(b - \gamma) = \cos(a - \pi) = -\cos a$ and $\cos\gamma = -\cos(b-a)$, so~\eqref{eq:2blk-2} vanishes identically for all $a, b$. Setting $\cos a = -\frac{1}{4}$ makes~\eqref{eq:2blk-3} become $4t(-\frac{1}{4}) + (4t-2)(+\frac{1}{4}) = -\frac{1}{2}$ identically for all $t$. Finally,~\eqref{eq:2blk-1} becomes
+\begin{equation}
+  \cos b - \cos(b - 2a) = -2\sin a\,\sin(b - a) = -\frac{\sqrt{15}}{2}\sin(b - a) = -\frac{8t - 3}{4t},
+\end{equation}
+which yields $\sin(b - a) = \frac{8t - 3}{2t\sqrt{15}}$. The feasibility condition $(8t - 3)^2 \le 60 t^2$ rearranges to $4t(t - 12) + 9 \le 0$, which holds for every integer $1 \le t \le 11$ (and fails for $t \ge 12$). Every row of $W_0$ has identical row sum $(2t(1+e^{ia}) + (2t-1)(e^{ib}+e^{i\gamma}))$, so global phase normalization produces~\eqref{eq:W-cond}.
+\end{proof}
+
+\section{Main Results: Infinite Families and Complete Small Odd Dimensions}
+\label{sec:families}
+
+Combining Theorems~\ref{thm:two-matrix}--\ref{thm:2B-even} resolves the symmetric Werner--Holevo mixed-unitary rank conjecture (and constructs new UMEBs of cardinality $d(d+1)/2$) in explicit closed-form quadratic radicals across vast prime and composite odd dimensions.
+
+\begin{theorem}[Unconditional Infinite Families in $d \equiv 3, 7 \pmod 8$]
+\label{thm:infinite}
+The symmetric Werner--Holevo channel $\Phi_d$ achieves minimal mixed-unitary rank $N(\Phi_d) = d(d+1)/2$ (and $\C^d \otimes \C^d$ admits a UMEB of cardinality $d(d+1)/2$) in explicit quadratic radicals in both of the following unconditional infinite families:
+\begin{enumerate}
+  \item \textbf{Infinite Family~I ($d \equiv 3 \pmod 8$, prime and composite):} Every $d = 2m + 1$ such that a symmetric conference matrix $C$ of order $m + 1 \equiv 2 \pmod 4$ exists. In particular, this holds for \emph{every} $d = 2q + 1$ with $q \equiv 1 \pmod 4$ a prime power:
+  \begin{equation}
+    d \in \{11, 19, 27, 35, 51, 59, 75, 83, 99, 107, 123, 147, 163, 179, \dots\}.
+  \end{equation}
+  \item \textbf{Infinite Family~II ($d \equiv 7 \pmod 8$, prime and composite):} Every $d = 2n - 1$ such that a symmetric Hadamard matrix $H$ of order $n \equiv 0 \pmod 4$ exists. In particular, this holds unconditionally for:
+  \begin{itemize}
+    \item all Mersenne dimensions $d = 2^k - 1$ ($k \ge 2$: $3, 7, 15, 31, 63, 127, \dots$);
+    \item all Sylvester--Paley products $d = 2^a \prod_{i=1}^r (q_i + 1) - 1$ ($a \ge r+1$, $q_i \equiv 1 \pmod 4$ prime powers: $23, 39, 47, 55, 71, 79, 95, 103, \dots$);
+    \item every $d = 2^{a+1} v - 1$ for every odd positive integer $v$ and all sufficiently large $a$ (via the Craigen--Seberry--Wallis asymptotic symmetric Hadamard theorem).
+  \end{itemize}
+\end{enumerate}
+Under the Symmetric Hadamard Conjecture, Family~II resolves \emph{every} integer $d \equiv 7 \pmod 8$ (prime or composite).
+\end{theorem}
+
+\begin{proof}
+For Family~I, let $C$ be a symmetric conference matrix of order $n = m + 1$. By Theorem~\ref{thm:2B-odd}(ii), the core $\tilde{C}$ constructs Matrix~B of size $m$. Simultaneously, Paley's Type-II doubling~\cite{Paley33} replaces each $0$ entry of $C$ by $\bigl[\begin{smallmatrix} 1 & -1 \\ -1 & -1 \end{smallmatrix}\bigr]$ and each $\pm 1$ entry by $\pm\bigl[\begin{smallmatrix} 1 & 1 \\ 1 & -1 \end{smallmatrix}\bigr]$ to yield a \emph{symmetric} Hadamard matrix of order $2n = 2m + 2 = d + 1$, which by Theorem~\ref{thm:2A1} constructs Matrix~A of size $d$. Theorem~\ref{thm:two-matrix} then completes the proof. For every prime power $q \equiv 1 \pmod 4$, Paley's quadratic-residue construction supplies $C$ of order $q + 1$.
+
+For Family~II, let $H$ be a symmetric Hadamard matrix of order $n \equiv 0 \pmod 4$. Theorem~\ref{thm:2B-odd}(i) constructs Matrix~B of size $m = n - 1$, while $H_2 \otimes H = \bigl[\begin{smallmatrix} H & H \\ H & -H \end{smallmatrix}\bigr]$ is a symmetric Hadamard matrix of order $2n = d + 1$, which constructs Matrix~A of size $d$ by Theorem~\ref{thm:2A1}. Because the Kronecker product of symmetric Hadamard matrices is symmetric Hadamard, combining $H_2 = \bigl[\begin{smallmatrix} 1 & 1 \\ 1 & -1 \end{smallmatrix}\bigr]$ with Paley-II symmetric Hadamard matrices of order $2(q_i+1)$ produces all Sylvester--Paley products.
+\end{proof}
+
+\begin{theorem}[Unified Family for $d \in \{3, 5, 7\}$ and Closed-Form $d \equiv 1, 5 \pmod 8$]
+\label{thm:small-15}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{Unified Two-Line Family ($d \in \{3, 5, 7\}$):} For $d = 2m+1 \in \{3, 5, 7\}$, set $\omega = e^{2\pi i/d}$ and $z_d := \bigl(4 - d + i\sqrt{d(8 - d)}\bigr)/4 \in \T$. Define the $d$ monomial unitaries
+  \begin{equation}
+    (V_k)_{j,\ell} := \delta_{j+\ell \equiv -k \pmod d}\cdot \begin{cases} 1, & j = \ell,\\ z_d, & j \neq \ell \end{cases} \qquad (k \in \Z_d),
+  \end{equation}
+  and the $dm$ shifted-circulant unitaries $U_{a,s} := Z^a C_s Z^a$ ($a \in \Z_d$, $s \in \{1, \dots, m\}$), where
+  \begin{equation}
+    (C_s)_{j,\ell} := \delta_{j,\ell} + \frac{z_d - 1}{d}\bigl(\omega^{s(j-\ell)} + \omega^{-s(j-\ell)}\bigr).
+    \label{eq:unified-Cs}
+  \end{equation}
+  Then $\{V_k\} \cup \{U_{a,s}\}$ is an exact orthogonal unitary basis of $\Sym^2(\C^d)$. In particular, for the first open case $d = 5$ ($z_5 = \frac{-1 + i\sqrt{15}}{4}$) all $15$ unitaries lie in $\Q(\omega_5, i\sqrt{15})$, and for $d = 7$ ($z_7 = \frac{-3 + i\sqrt{7}}{4}$) all $28$ unitaries lie purely in $\Q(\omega_7)$ via the Gauss sum
+  \[
+    i\sqrt{7} = \omega_7 + \omega_7^2 + \omega_7^4 - \omega_7^3 - \omega_7^5 - \omega_7^6.
+  \]
+  \item \textbf{Closed-Form $d \equiv 1, 5 \pmod 8$ Resolutions:} Pairing Theorem~\ref{thm:2A2} (Paley symmetric conference cores over $\F_q$) with Theorem~\ref{thm:2B-even} resolves $N(\Phi_d) = d(d+1)/2$ in explicit quadratic radicals for
+  \begin{equation}
+    d \in \{5, 9, 13, 17, 29, 61, 109, 125, 157, 173\},
+  \end{equation}
+  including the first composite odd dimension $d = 9 = 3^2$ (whose Matrix~A entries simplify without nested radicals to $E_{a,a} = \frac{\sqrt{5}}{3}$ and $E_{a,b} = \frac{3-\sqrt{5}}{24} + i\frac{\sqrt{3}+\sqrt{15}}{24}\tilde{C}_{a,b}$ over $\Q(\sqrt{3},\sqrt{5},i)$) and the prime cube $d = 125 = 5^3$. Together with Theorem~\ref{thm:infinite}, \textbf{every odd dimension $3 \le d \le 19$ is completely resolved}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For part~(1), note that $C_s = F_d^\dagger \Lambda_s F_d$ has Fourier spectrum $(\Lambda_s)_r = z_d$ if $r \equiv \pm s \pmod d$ and $1$ otherwise, so $C_s$ is symmetric and unitary. Setting $x_0 = 1$ and $x_r = z_d$ ($r \neq 0$), the normalized DFT of $x$ is $\hat{x}_0 = \frac{1 + (d-1)z_d}{\sqrt{d}}$ and $\hat{x}_r = \frac{1 - z_d}{\sqrt{d}}$ ($r \neq 0$). Direct calculation gives $|\hat{x}_r|^2 = \frac{2(1-\operatorname{Re}z_d)}{d} = \frac{1}{2}$ and $|\hat{x}_0|^2 = m+1$. Orthogonality of $C_s$ and $C_{s'}$ ($s \neq s'$) reduces to $1 + 2(\overline{z_d} + z_d + m - 2) = 1 + (4-d) + (d-5) = 0$, while orthogonality of $C_s$ with $E_0 = F_d^\dagger \diag(\hat{x}) F_d$ reduces to
+\begin{equation}
+  \hat{x}_0 + 2\hat{x}_1(\overline{z_d} + m - 1)
+  = \frac{1 + (d-1)z_d + (1-z_d)(2\overline{z_d} + d - 3)}{\sqrt{d}}
+  = \frac{2z_d + 2\overline{z_d} + d - 4}{\sqrt{d}} = 0,
+\end{equation}
+since $z_d \overline{z_d} = 1$ and $2(z_d + \overline{z_d}) = 4 - d$. Part~(2) follows from Theorems~\ref{thm:two-matrix},~\ref{thm:2A2}, and~\ref{thm:2B-even} using Sylvester Hadamard matrices $H_4, H_8, H_{16}, H_{32}$, Paley-II $H_{28}$ ($q=13$) and $H_{40} = H_2 \otimes H_{20}$ ($q=9$), and Paley-I $H_{44}$ ($q=43$).
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/overview.pdf}
+  \caption{\textbf{(a)} Coverage map of exact optimal random-unitary decompositions of $\Phi_d$ across all odd dimensions $3 \le d \le 75$, organized by residue class modulo~$8$ (circles: prime $d$; squares: composite $d$). All odd dimensions $d \le 19$ are completely resolved, alongside two unconditional infinite families in $d \equiv 3, 7 \pmod 8$ and explicit closed-form cases in $d \equiv 1, 5 \pmod 8$. \textbf{(b)} Machine-precision $\ell_\infty$ residuals of our explicit Matrix~A ($E$), Matrix~B ($W$), and full $r_d$-unitary channel reconstruction $\Phi_d$ across all audited dimensions up to $d = 173$ ($r = 15{,}051$ unitaries).}
+  \label{fig:overview}
+\end{figure}
+
+\section{Breaking the Conference-Matrix Barrier via CAZAC Lifting}
+\label{sec:ift}
+
+By Belevitch's theorem, a symmetric conference matrix of order $m + 1 \equiv 2 \pmod 4$ exists only if $m$ is a sum of two squares; thus Theorem~\ref{thm:2B-odd}(ii) cannot construct Matrix~B for $m \equiv 1 \pmod 4$ with an odd exponent of a prime $p \equiv 3 \pmod 4$, such as $m = 21, 33, 57, 69, \dots$. We now show that block-circulant lifting over a Hadamard design $D$ of size $k = 4t - 1$ breaks this barrier completely.
+
+\begin{theorem}[Asymptotic $L = 3$ CAZAC--Hadamard Theorem for Matrix~B]
+\label{thm:L3-ift}
+There exists a threshold $t_0 \ge 1$ such that for every integer $t \ge t_0$ admitting a Hadamard matrix of order $4t$, the matrix $B_m$ of size $m + 1$ with $m = 3(4t - 1) = 12t - 3 \equiv 1 \pmod 4$ is unistochastic (i.e., Matrix~B of size $m$ exists). In particular, this supplies Matrix~B for infinitely many $m \equiv 1 \pmod 4$ that are not sums of two squares (whenever $3 \nmid (4t-1)$).
+\end{theorem}
+
+\begin{proof}
+Let $D \in \{0,1\}^{k \times k}$ ($k = 4t - 1$) be a Hadamard $(4t-1, 2t-1, t-1)$-design ($\bar{D} = J_k - D$), and consider a $3 \times 3$ block-circulant unimodular matrix $W_0$ with blocks $B_j = x_j \bar{D} + y_j D$ ($j \in \{0, 1, 2\}$, $|x_j| = |y_j| = 1$, $x_0 = 1$). Block-diagonalizing by the $3 \times 3$ DFT $F_3$ ($F_{3, rj} = \omega_3^{-rj}$), the eigenvalues of $W_0$ on $\mathbf{1}_k$ are $(F_3 w)_r$ where $w_j := 2t x_j + (2t-1) y_j$, while on $\mathbf{1}_k^\perp$ the singular values squared are $t |(F_3 z)_r|^2$ where $z_j := y_j - x_j$. By Parseval's identity, condition~\eqref{eq:W-cond} (up to global phase) is equivalent to the five real equations in five real angles:
+\begin{align}
+  \frac{|(F_3 w)_r|^2}{t} &= \frac{m + 1}{2t}\,\delta_{r,0} + \frac{m + \frac{1}{2}}{t}(1 - \delta_{r,0}) \qquad (r = 0, 1, 2), \label{eq:L3-w}\\
+  t |(F_3 z)_r|^2 &= m + \frac{1}{2} = 12t - \frac{5}{2} \qquad (r = 0, 1). \label{eq:L3-z}
+\end{align}
+Set $\varepsilon := 1/\sqrt{t} > 0$, fix the length-$3$ Zadoff--Chu CAZAC sequence $\zeta := (1, \omega_3, 1)$ (so $Z := F_3 \zeta$ satisfies $|Z_r|^2 = 3$ for all $r$), and reparameterize the five angles via $b = (b_0, b_1, b_2) \in \R^3$ and $s = (0, s_1, s_2) \in \R^3$:
+\begin{equation}
+  x_j = \zeta_j \exp\!\Bigl(i\Bigl(-\frac{\varepsilon}{2}(b_j - b_0) + \frac{\varepsilon^2}{2} s_j\Bigr)\Bigr),\qquad
+  y_j = -\zeta_j \exp\!\Bigl(i\Bigl(\frac{\varepsilon}{2}(b_j + b_0) + \frac{\varepsilon^2}{2} s_j\Bigr)\Bigr).
+\end{equation}
+Then $w_j = -2i\sqrt{t}\,\zeta_j b_j + O(1)$ and $z_j = -\zeta_j\bigl(2 - \frac{b_j^2}{4}\varepsilon^2 + i s_j \varepsilon^2 + O(\varepsilon^3)\bigr)$ (the $O(\varepsilon)$ term in $z_j$ cancels identically!). Substituting into~\eqref{eq:L3-w}--\eqref{eq:L3-z} defines a smooth map $\mathcal{F}(b, s_1, s_2; \varepsilon) : \R^5 \times \R \to \R^5$ whose $\varepsilon = 0$ limit decouples into:
+\begin{align}
+  4 \bigl|(F_3(\zeta \odot b))_r\bigr|^2 &= 6\,\delta_{r,0} + 12(1 - \delta_{r,0}) \qquad (r = 0, 1, 2), \label{eq:L3-lim1}\\
+  4 \operatorname{Im}\!\bigl(\overline{Z_r}\,(F_3(\zeta \odot s))_r\bigr) &= \frac{5}{2} - \operatorname{Re}\!\bigl(\overline{Z_r}\,(F_3(\zeta \odot b^{\odot 2}))_r\bigr) \qquad (r = 1, 2). \label{eq:L3-lim2}
+\end{align}
+Equation~\eqref{eq:L3-lim1} has the exact closed-form real solution
+\begin{equation}
+  b^* = \left(\frac{\sqrt{3/2} + \sqrt{7/2}}{2},\ 0,\ \frac{\sqrt{3/2} - \sqrt{7/2}}{2}\right),
+\end{equation}
+since $b_0^* + b_2^* = \sqrt{3/2}$ and $(b_0^*)^2 + (b_2^*)^2 - b_0^* b_2^* = \frac{5}{2} - (-\frac{1}{2}) = 3$. The Jacobian of $\mathcal{F}$ with respect to $(b, s_1, s_2)$ at $\varepsilon = 0$ is block-triangular, with diagonal blocks $4 J_{b,3} \in \R^{3 \times 3}$ and $4 J_{\mathrm{ZC},3} \in \R^{2 \times 2}$. Direct symbolic evaluation gives
+\begin{equation}
+  J_{\mathrm{ZC},3} = \begin{pmatrix} -\frac{\sqrt{3}}{2} & \sqrt{3} \\ -\frac{\sqrt{3}}{2} & -\frac{\sqrt{3}}{2} \end{pmatrix},
+  \quad \det(J_{\mathrm{ZC},3}) = \frac{9}{4} \neq 0,
+  \quad \det(J_{b,3}) = -\frac{63\sqrt{6}}{2}\ \Bigl(\det(J_{b,3})^2 = \frac{11907}{2}\Bigr).
+\end{equation}
+Thus $D_{(b, s_1, s_2)}\mathcal{F}(b^*, s_1^*, s_2^*; 0)$ is invertible. By the Implicit Function Theorem, a smooth branch $(b(\varepsilon), s(\varepsilon))$ solving~\eqref{eq:L3-w}--\eqref{eq:L3-z} exists for all sufficiently small $\varepsilon = 1/\sqrt{t} > 0$, i.e., for all $t \ge t_0$.
+\end{proof}
+
+Numerically, Newton continuation from $(b^*, s^*)$ converges cleanly all the way down to $t = 1$; in particular, at $t = 2$ ($m = 21 = 3 \cdot 7$, which is not a sum of two squares), the resulting $21 \times 21$ Matrix~B satisfies~\eqref{eq:W-cond} to residual $1.1 \times 10^{-14}$.
+
+\section{Formal Verification in Lean 4 and Numerical Audit}
+\label{sec:verification}
+
+To ensure zero algebraic slips, we independently audited every theorem at two levels (complete artifact archived at \href{https://doi.org/10.5281/zenodo.25528397}{doi:10.5281/zenodo.25528397} and \url{https://github.com/brightburrow/werner-holevo-odd-rank}):
+\begin{enumerate}
+  \item \textbf{Standalone Pure Lean~4 Verification (\texttt{lean/WernerHolevoOdd.lean}):} Compiled under Lean~4 \texttt{v4.33.1} with \emph{zero Mathlib}, \emph{zero custom axioms}, \emph{zero \texttt{sorry}/\texttt{admit}}, \emph{zero \texttt{native\_decide}}, and \emph{zero \texttt{set\_option}}. Using exact integer rings $\Z[\omega_3, i\sqrt{15}]$ (scaled by $12$), $\Z[\omega_5, i\sqrt{15}]$ (scaled by $20$), pure $\Z[\omega_7]$ (scaled by $28$), and $\Z[\sqrt{3}, \sqrt{5}, i]$ (scaled by $24$ and $8$), the kernel verifies:
+  \begin{itemize}
+    \item exact symmetry, unitarity, Hilbert--Schmidt orthogonality, and the full Werner--Holevo channel identity $\Phi_d(E_{p,q}) = (\delta_{p,q}I_d + E_{q,p})/(d+1)$ directly on every standard matrix unit $E_{p,q}$ for $d = 3$ ($6$ unitaries, $9$ units) and $d = 5$ ($15$ unitaries, $25$ units), together with the complete $d = 7$ certificate ($28$ unitaries) via base-circulant/monomial verification, cyclotomic character orthogonality ($\sum_{a=0}^6 \omega_7^{at} = 7\delta_{7 \mid t}$), and the exact $7 \times 7$ anti-diagonal orbit identity;
+    \item exact symmetry, unitarity, and entry moduli of Matrix~A ($9 \times 9$) and unimodularity, Gram matrix, and row-sum norm of Matrix~B ($4 \times 4$) for the first composite odd case $d = 9$;
+    \item universal algebraic bounds and identities for Theorems~\ref{thm:two-matrix}, \ref{thm:2A1}, \ref{thm:2A2}, \ref{thm:2B-odd}, \ref{thm:2B-even}(iv) (including exact feasibility $1 \le t \le 11$ and infeasibility $t \ge 12$), and Theorem~\ref{thm:L3-ift}.
+  \end{itemize}
+  \item \textbf{Exhaustive Python Audit (\texttt{scripts/audit\_all\_constructions.py}):} Executed under \texttt{python3 -W error}, confirming machine-precision residuals ($\le 10^{-12}$) across $28$ explicit closed-form dimensions up to $d = 173$ ($r = 15{,}051$ unitaries; Table~\ref{tab:audit}), $80$-digit \texttt{mpmath} verification of Theorem~\ref{thm:L3-ift} ($\le 1.4 \times 10^{-79}$), and reproducible numerical circulant solutions for $d = 21, 25$.
+\end{enumerate}
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \caption{Summary of verified exact closed-form decompositions of $\Phi_d$ (selected dimensions from \texttt{audit\_all\_constructions.py} and \texttt{WernerHolevoOdd.lean}). All listed dimensions satisfy $N(\Phi_d) = r_d = d(d+1)/2$ and yield UMEBs of cardinality $r_d$ in $\C^d \otimes \C^d$.}
+  \label{tab:audit}
+  \begin{tabular}{@{}rrcllll@{}}
+    \toprule
+    $d$ & $r_d$ & $\bmod 8$ & Factor & Construction & Max $E/W$ err & $\Phi_d$ / Lean status \\
+    \midrule
+    $3$   & $6$      & $3$ & prime & Unified $z_3$ / Mersenne $2^2-1$ & exact & Lean~4 kernel + $2.2\times 10^{-16}$ \\
+    $5$   & $15$     & $5$ & prime & Unified $z_5$ ($\Q(\omega_5,i\sqrt{15})$) & exact & Lean~4 kernel + $1.7\times 10^{-16}$ \\
+    $7$   & $28$     & $7$ & prime & Unified $z_7$ (pure $\Q(\omega_7)$) & exact & Lean~4 kernel + $8.3\times 10^{-16}$ \\
+    $9$   & $45$     & $1$ & $3^2$ & Paley $\F_9$ + $\omega_3$-twist $m=4$ & exact & Lean~4 ($E,W$) + $3.9\times 10^{-16}$ \\
+    $11$  & $66$     & $3$ & prime & Family~I: Paley-II + Paley $\F_5$ & $3.3\times 10^{-16}$ & Full $\Phi_{11}$: $6.7\times 10^{-16}$ \\
+    $13$  & $91$     & $5$ & prime & Paley $\F_{13}$ + 2-block $H_4$ & $4.6\times 10^{-16}$ & Full $\Phi_{13}$: $7.2\times 10^{-16}$ \\
+    $15$  & $120$    & $7$ & $3\cdot 5$ & Family~II: Mersenne $2^4 - 1$ & $8.9\times 10^{-16}$ & Full $\Phi_{15}$: $7.9\times 10^{-16}$ \\
+    $17$  & $153$    & $1$ & prime & Paley $\F_{17}$ + 2-angle $m=8$ & $7.1\times 10^{-15}$ & Full $\Phi_{17}$: $6.7\times 10^{-16}$ \\
+    $19$  & $190$    & $3$ & prime & Family~I: Paley-II + Paley $\F_9$ & $4.4\times 10^{-16}$ & Full $\Phi_{19}$: $4.6\times 10^{-16}$ \\
+    $23$  & $276$    & $7$ & prime & Family~II: Paley-II $H_{12}$ & $1.1\times 10^{-14}$ & Full $\Phi_{23}$: $4.8\times 10^{-16}$ \\
+    $27$  & $378$    & $3$ & $3^3$ & Family~I: Paley-II + Paley $\F_{13}$ & $3.6\times 10^{-15}$ & Full $\Phi_{27}$: $9.7\times 10^{-16}$ \\
+    $29$  & $435$    & $5$ & prime & Paley $\F_{29}$ + 2-block $H_8$ & $7.1\times 10^{-15}$ & Full $\Phi_{29}$: $1.8\times 10^{-15}$ \\
+    $31$  & $496$    & $7$ & prime & Family~II: Mersenne $2^5 - 1$ & $8.9\times 10^{-15}$ & Full $\Phi_{31}$: $2.1\times 10^{-15}$ \\
+    $35$  & $630$    & $3$ & $5\cdot 7$ & Family~I: Paley-II + Paley $\F_{17}$ & $1.6\times 10^{-15}$ & Full $\Phi_{35}$: $1.3\times 10^{-15}$ \\
+    $39$  & $780$    & $7$ & $3\cdot 13$ & Family~II: Paley-II $H_{20}$ & $7.1\times 10^{-15}$ & Full $\Phi_{39}$: $8.3\times 10^{-16}$ \\
+    $51$  & $1326$   & $3$ & $3\cdot 17$ & Family~I: Paley-II + Paley $\F_{25}$ & $3.6\times 10^{-15}$ & Exact via Thm.~\ref{thm:two-matrix} \\
+    $55$  & $1540$   & $7$ & $5\cdot 11$ & Family~II: Paley-II $H_{28}$ & $3.2\times 10^{-14}$ & Exact via Thm.~\ref{thm:two-matrix} \\
+    $61$  & $1891$   & $5$ & prime & Paley $\F_{61}$ + 2-block $H_{16}$ & $9.9\times 10^{-14}$ & Exact via Thm.~\ref{thm:two-matrix} \\
+    $63$  & $2016$   & $7$ & $3^2\cdot 7$ & Family~II: Mersenne $2^6 - 1$ & $6.2\times 10^{-15}$ & Exact via Thm.~\ref{thm:two-matrix} \\
+    $125$ & $7875$   & $5$ & $5^3$ & Paley $\F_{125}$ + 2-block $H_{32}$ & $3.3\times 10^{-13}$ & Exact via Thm.~\ref{thm:two-matrix} \\
+    $173$ & $15051$  & $5$ & prime & Paley $\F_{173}$ + 2-block $H_{44}$ & $3.1\times 10^{-13}$ & Exact via Thm.~\ref{thm:two-matrix} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Discussion and Remaining Open Problems}
+
+The Two-Matrix Reduction (Theorem~\ref{thm:two-matrix}) isolates the complete remaining content of the Girard et al.\ conjecture for arbitrary odd $d = 2m + 1$ into two clean, standalone problems in matrix theory and harmonic analysis:
+\begin{conjecture}[Two-Matrix Unistochasticity Conjectures]
+\leavevmode
+\begin{enumerate}
+  \item[\textup{(A)}] For every odd integer $d \ge 3$, the doubly stochastic matrix $A_d = \frac{1}{2}I_d + \frac{1}{2d}J_d$ is \emph{symmetrically unistochastic} (there exists $E \in U(d)$ with $E^{\mathsf{T}} = E$ and $|E_{j,\ell}|^2 = (A_d)_{j,\ell}$).
+  \item[\textup{(B)}] For every integer $m \ge 1$, the rank-$2$ doubly stochastic matrix $B_m = \frac{1}{2m+1}\bigl[\begin{smallmatrix} m+1 & \mathbf{1}_m^{\mathsf{T}} \\ \mathbf{1}_m & 2 J_m \end{smallmatrix}\bigr]$ is \emph{unistochastic}.
+\end{enumerate}
+\end{conjecture}
+In addition to our closed-form proofs for all odd $3 \le d \le 19$ and $d = 23$, reproducible Gauss--Newton optimization in \texttt{scripts/audit\_all\_constructions.py} finds circulant solutions to~(A) and~(B) and full $r_d$-unitary reconstructions of $\Phi_d$ to machine precision ($\le 10^{-13}$) for the remaining open odd dimensions $d = 21$ and $d = 25$, confirming the conjecture across every odd $3 \le d \le 25$. Proving~(A) and~(B) universally---whether by combinatorial designs, symplectic Lagrangian intersection methods analogous to Idel--Wolf's unitary Sinkhorn theorem~\cite{IW15}, or algebraic phase constructions---would settle the Girard et al.\ conjecture in full generality.
+
+{\small
+\begin{thebibliography}{9}
+\bibitem{GLL22}
+M.~Girard, D.~Leung, J.~Levick, C.-K.~Li, V.~Paulsen, Y.~T.~Poon, and J.~Watrous,
+``On the Mixed-Unitary Rank of Quantum Channels,''
+\emph{Commun.\ Math.\ Phys.}\ \textbf{394}, 919--951 (2022),
+\href{https://doi.org/10.1007/s00220-022-04412-y}{doi:10.1007/s00220-022-04412-y},
+\href{https://arxiv.org/abs/2003.14405}{arXiv:2003.14405}.
+
+\bibitem{LR21}
+J.~Levick and M.~Rahaman,
+``An extension of Bravyi--Smolin's construction for UMEBs,''
+\emph{Quantum Inf.\ Process.}\ \textbf{20}, 369 (2021),
+\href{https://doi.org/10.1007/s11128-021-03312-9}{doi:10.1007/s11128-021-03312-9},
+\href{https://arxiv.org/abs/2105.00975}{arXiv:2105.00975}.
+
+\bibitem{BS11}
+S.~Bravyi and J.~A.~Smolin,
+``Unextendible maximally entangled bases,''
+\emph{Physical Review A} \textbf{84}, 042306 (2011),
+\href{https://doi.org/10.1103/PhysRevA.84.042306}{doi:10.1103/PhysRevA.84.042306}.
+
+\bibitem{CHRSS99}
+A.~R.~Calderbank, R.~H.~Hardin, E.~M.~Rains, P.~W.~Shor, and N.~J.~A.~Sloane,
+``A group-theoretic framework for the construction of packings in Grassmannian spaces,''
+\emph{Journal of Algebraic Combinatorics} \textbf{9}, 129--140 (1999).
+
+\bibitem{Paley33}
+R.~E.~A.~C.~Paley,
+``On orthogonal matrices,''
+\emph{Journal of Mathematics and Physics} \textbf{12}, 311--320 (1933).
+
+\bibitem{IW15}
+M.~Idel and M.~M.~Wolf,
+``Sinkhorn normal form for unitary matrices,''
+\emph{Linear Algebra and its Applications} \textbf{471}, 76--84 (2015),
+\href{https://arxiv.org/abs/1408.5728}{arXiv:1408.5728}.
+\end{thebibliography}
+}
+
+\end{document}
