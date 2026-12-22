@@ -45,13 +45,13 @@
 \maketitle
 
 \begin{abstract}
-Girard, Leung, Levick, Li, Paulsen, Poon, and Watrous [\emph{Commun.\ Math.\ Phys.}\ \textbf{394}, 919--951 (2022)] conjectured that for every integer $d \ge 2$, the symmetric Werner--Holevo channel $\Phi_d(X) = (\Tr(X)I_d + X^{\mathsf{T}})/(d+1)$ achieves its minimal mixed-unitary rank equal to its Choi rank $r = d(d+1)/2$, equivalently that the space $\Sym^2(\C^d)$ of complex symmetric $d \times d$ matrices admits a Hilbert--Schmidt orthogonal basis of unitary matrices. Previously, exact solutions in odd dimensions were known only for $d = 3$ (Girard et al.) and for primes $d \equiv 7 \pmod 8$ via real equiangular projections (Levick--Rahaman, 2021); even $d = 5$ and every composite odd dimension remained open.
+Girard, Leung, Levick, Li, Paulsen, Poon, and Watrous [\emph{Commun.\ Math.\ Phys.}\ \textbf{394}, 919--951 (2022)] conjectured that for every integer $d \ge 2$, the symmetric Werner--Holevo channel $\Phi_d(X) = (\Tr(X)I_d + X^{\mathsf{T}})/(d+1)$ achieves its minimal mixed-unitary rank equal to its Choi rank $r = d(d+1)/2$, equivalently that the space $\Sym^2(\C^d)$ of complex symmetric $d \times d$ matrices admits a Hilbert--Schmidt orthogonal basis of unitary matrices. Following $d = 3$ (Girard et al.) and primes $d \equiv 7 \pmod 8$ (Levick--Rahaman, 2021), recent independent preprints resolved $d = 5$ algebraically and every odd $3 \le d \le 67$ via interval arithmetic on chirped circulants (Ma, 2026) and constructed an infinite matching-support family in $d \equiv 7 \pmod 8$ from symmetric Hadamard matrices (Li, 2026, unpublished note).
 
 We introduce a universal \emph{Two-Matrix Reduction} (Theorem~\ref{thm:two-matrix}) that reduces the entire odd-dimensional conjecture for any $d = 2m+1$ to the symmetric unistochasticity of $A_d = \frac{1}{2}I_d + \frac{1}{2d}J_d$ and the unistochasticity of the rank-$2$ doubly stochastic matrix $B_m = \frac{1}{2m+1}\bigl[\begin{smallmatrix} m+1 & \mathbf{1}_m^{\mathsf{T}} \\ \mathbf{1}_m & 2 J_m \end{smallmatrix}\bigr]$. Combining this reduction with explicit quadratic-radical constructions from symmetric Hadamard matrices, symmetric conference matrices, and block-circulant designs yields:
 \begin{enumerate}
-  \item \textbf{Unconditional infinite Family~I ($d \equiv 3 \pmod 8$, prime and composite):} every $d = 2m+1$ for which a symmetric conference matrix of order $m+1$ exists---in particular every $d = 2q+1$ with $q \equiv 1 \pmod 4$ a prime power ($d = 11, 19, 27, 35, 51, 59, \dots$), where previously no case $d > 3$ was known.
-  \item \textbf{Unconditional infinite Family~II ($d \equiv 7 \pmod 8$, prime and composite):} every $d = 2n-1$ admitting a symmetric Hadamard matrix of order $n \equiv 0 \pmod 4$---including all Mersenne dimensions $d = 2^k - 1$ ($3, 7, 15, 31, 63, \dots$) and all Sylvester--Paley products $d = 2^a \prod_{i=1}^r (q_i+1) - 1$ ($23, 39, 47, 55, 71, \dots$), giving the first composite odd solutions.
-  \item \textbf{Exact closed-form resolutions for $d \equiv 1, 5 \pmod 8$:} a unified two-line formula for $d \in \{3, 5, 7\}$ (resolving the first open case $d = 5$ in $\Q(\omega_5, i\sqrt{15})$ and $d = 7$ purely in $\Q(\omega_7)$), the first composite odd case $d = 9$, and closed-form quadratic-radical decompositions for $d \in \{13, 17, 29, 61, 109, 125, 157, 173\}$, completing every odd dimension $3 \le d \le 19$.
+  \item \textbf{Unconditional infinite Family~I ($d \equiv 3 \pmod 8$, prime and composite):} every $d = 2m+1$ for which a symmetric conference matrix of order $m+1$ exists---in particular every $d = 2q+1$ with $q \equiv 1 \pmod 4$ a prime power ($d = 11, 19, 27, 35, 51, 59, \dots$). This breaks the real Hadamard matching-support obstruction and provides the first unconditional infinite family outside $d \equiv 7 \pmod 8$.
+  \item \textbf{Unconditional infinite Family~II ($d \equiv 7 \pmod 8$, prime and composite):} an independent Two-Matrix derivation for every $d = 2n-1$ admitting a symmetric Hadamard matrix of order $n \equiv 0 \pmod 4$---including all Mersenne dimensions $d = 2^k - 1$ ($3, 7, 15, 31, 63, \dots$) and Sylvester--Paley products $d = 2^a \prod_{i=1}^r (q_i+1) - 1$ ($23, 39, 47, 55, 71, \dots$), complementing Li's independent matching-support construction.
+  \item \textbf{Explicit closed-form algebraic resolutions for $d \equiv 1, 5 \pmod 8$:} a unified two-line formula for $d \in \{3, 5, 7\}$ (giving a compact basis for $d = 5$ in $\Q(\omega_5, i\sqrt{15})$ and for $d = 7$ purely in $\Q(\omega_7)$), a radical-clean construction for $d = 9$ over $\Q(\sqrt{3},\sqrt{5},i)$, and closed-form quadratic-radical decompositions for $d \in \{13, 17, 29, 61, 109, 125, 157, 173\}$---completing every odd $3 \le d \le 19$ in closed form and extending explicitly past Ma's $d \le 67$ interval-arithmetic range to $d = 109, 125, 157, 173$.
   \item \textbf{Breaking the conference-matrix barrier:} a $3$-block CAZAC--Hadamard theorem proving $B_m$ is unistochastic for all large $m = 3(4t-1)$ admitting a Hadamard matrix $H_{4t}$, including infinitely many $m \equiv 1 \pmod 4$ that are not sums of two squares.
 \end{enumerate}
 By Bravyi--Smolin and Levick--Rahaman, every dimension resolved here simultaneously yields a new unextendible maximally entangled basis (UMEB) of cardinality $d(d+1)/2$ in $\C^d \otimes \C^d$. All concrete algebraic certificates for $d \in \{3, 5, 7, 9\}$ and all universal algebraic root/feasibility bounds are formally kernel-verified in standalone Lean~4 (\texttt{v4.33.1}, zero Mathlib, zero custom axioms, zero \texttt{sorry}), accompanied by an exhaustive machine-precision audit up to $d = 173$ ($r = 15{,}051$ unitaries).
@@ -78,7 +78,10 @@ Theorem~19 of~\cite{GLL22} establishes an exact equivalence: $N(\Phi_d) = r_d$ h
 
 In even dimensions $d = 2m$, Girard et al.\ proved $N(\Phi_d) = r_d$ via $1$-factorizations of the complete graph $K_{2m}$~\cite[Theorem~21]{GLL22}. In odd dimensions $d = 2m+1$, perfect matchings no longer exist;~\cite[Theorem~22]{GLL22} obtained the upper bound $N(\Phi_d) \le d(d+3)/2$, constructed an explicit $6$-unitary solution for $d = 3$~\cite[Theorem~23]{GLL22}, and explicitly conjectured that $N(\Phi_d) = d(d+1)/2$ for every odd $d \ge 5$ (catalogued as QIQCOP Zoo open problem \texttt{op\_a40ad449c54093d7}). Subsequently, Levick and Rahaman~\cite{LR21} extended Bravyi and Smolin's construction of unextendible maximally entangled bases (UMEBs)~\cite{BS11} to rank-$(d-1)/2$ real equiangular projections from Calderbank--Hardin--Rains--Shor--Sloane~\cite{CHRSS99}, resolving the conjecture for every \emph{prime} $d \equiv 7 \pmod 8$. Because the antisymmetric subspace $\Lambda^2(\C^d)$ contains no invertible matrices for odd $d$ ($\det(V^{\mathsf{T}}) = (-1)^d \det(V) \implies \det(V) = 0$), every orthogonal unitary basis of $\Sym^2(\C^d)$ in odd dimension $d$ automatically produces a UMEB of cardinality $d(d+1)/2$ in $\C^d \otimes \C^d$~\cite[Theorem~2.5]{LR21}.
 
-Prior to the present work, even the smallest open dimension $d = 5$, every dimension $d \equiv 1, 3, 5 \pmod 8$ ($d > 3$), and \emph{every} composite odd dimension remained unresolved. Here we introduce a general Two-Matrix Reduction (Section~\ref{sec:two-matrix}) that decouples the $d(d+1)/2$-unitary problem into two structured unistochasticity problems of sizes $d$ and $(d+1)/2$, resolve two unconditional infinite families of prime and composite odd dimensions together with every odd dimension $3 \le d \le 19$ in explicit quadratic radicals (Sections~\ref{sec:combinatorial}--\ref{sec:families}), prove an asymptotic block-circulant existence theorem breaking the Belevitch conference-matrix barrier (Section~\ref{sec:ift}), and report our standalone Lean~4 kernel verification and numerical audit (Section~\ref{sec:verification}).
+\paragraph{Related recent work.}
+Recent independent works address complementary regimes of the odd-dimensional problem. Ma~\cite{Ma26} introduced a ``chirped circulant'' ansatz $D_c V D_c$ that reduces orthogonality to $(d^2-1)/4$ real phase equations, obtaining an explicit algebraic basis for $d = 5$ over a degree-$8$ number field and a computer-assisted Krawczyk/Arb interval-arithmetic existence proof for every odd dimension $3 \le d \le 67$ (a finite range, without infinite families). Independently, Li~\cite{Li26} analyzed bases whose off-diagonal supports are restricted to perfect matchings of $K_{d+1}$, proving that such matching-support bases exist if and only if a real Hadamard matrix of order $(d+1)/2$ and an orthogonal phase-diagonal matrix exist; this independently yields the symmetric Hadamard infinite family $d = 2n - 1$ in $d \equiv 7 \pmod 8$ (including $d = 2^k - 1$, $d = 2^\ell(q+1) - 1$, and $d = 2^\ell u^2 - 1$, with commuting-class partitions for $d = 4^j - 1$ and nonlinear descent maps), while proving that matching-support bases cannot extend beyond $d = 3$ and $d \equiv 7 \pmod 8$.
+
+Here we introduce a general Two-Matrix Reduction (Section~\ref{sec:two-matrix}) that decouples the $d(d+1)/2$-unitary problem into two standalone structured unistochasticity problems of sizes $d$ and $(d+1)/2$. By replacing real Hadamard sign rows with complex symmetric conference matrices and block-circulant designs, our framework breaks the $d \equiv 7 \pmod 8$ matching-support barrier to establish the first unconditional infinite family in $d \equiv 3 \pmod 8$ (prime and composite), independently recovers the $d \equiv 7 \pmod 8$ symmetric Hadamard family, provides compact closed-form quadratic-radical bases for all odd $3 \le d \le 19$ and for explicit $d \equiv 1, 5 \pmod 8$ dimensions beyond Ma's $d \le 67$ range ($d = 109, 125, 157, 173$) (Sections~\ref{sec:combinatorial}--\ref{sec:families}), proves an asymptotic block-circulant existence theorem breaking the Belevitch conference-matrix barrier (Section~\ref{sec:ift}), and supplies standalone Lean~4 kernel verification and an exhaustive numerical audit (Section~\ref{sec:verification}).
 
 \section{The Universal Two-Matrix Reduction}
 \label{sec:two-matrix}
@@ -335,7 +338,7 @@ The symmetric Werner--Holevo channel $\Phi_d$ achieves minimal mixed-unitary ran
     \item every $d = 2^{a+1} v - 1$ for every odd positive integer $v$ and all sufficiently large $a$ (via the Craigen--Seberry--Wallis asymptotic symmetric Hadamard theorem).
   \end{itemize}
 \end{enumerate}
-Under the Symmetric Hadamard Conjecture, Family~II resolves \emph{every} integer $d \equiv 7 \pmod 8$ (prime or composite).
+Under the Symmetric Hadamard Conjecture, Family~II resolves \emph{every} integer $d \equiv 7 \pmod 8$ (prime or composite). Note that Family~II was also obtained independently via matching-support constructions in~\cite{Li26}, where it is further shown that any real Hadamard matrix $H_u$ of order $u$ yields a symmetric Hadamard matrix of order $u^2$ (giving $d = 2^\ell u^2 - 1$); by contrast, Family~I breaks the real Hadamard matching-support obstruction of~\cite[Theorem~1]{Li26} and gives the first unconditional infinite family in $d \equiv 3 \pmod 8$.
 \end{theorem}
 
 \begin{proof}
@@ -357,7 +360,7 @@ For Family~II, let $H$ be a symmetric Hadamard matrix of order $n \equiv 0 \pmod
     (C_s)_{j,\ell} := \delta_{j,\ell} + \frac{z_d - 1}{d}\bigl(\omega^{s(j-\ell)} + \omega^{-s(j-\ell)}\bigr).
     \label{eq:unified-Cs}
   \end{equation}
-  Then $\{V_k\} \cup \{U_{a,s}\}$ is an exact orthogonal unitary basis of $\Sym^2(\C^d)$. In particular, for the first open case $d = 5$ ($z_5 = \frac{-1 + i\sqrt{15}}{4}$) all $15$ unitaries lie in $\Q(\omega_5, i\sqrt{15})$, and for $d = 7$ ($z_7 = \frac{-3 + i\sqrt{7}}{4}$) all $28$ unitaries lie purely in $\Q(\omega_7)$ via the Gauss sum
+  Then $\{V_k\} \cup \{U_{a,s}\}$ is an exact orthogonal unitary basis of $\Sym^2(\C^d)$. In particular, for $d = 5$ ($z_5 = \frac{-1 + i\sqrt{15}}{4}$) all $15$ unitaries lie in $\Q(\omega_5, i\sqrt{15})$ (providing a compact alternative to the degree-$8$ chirped-circulant basis of~\cite{Ma26}), and for $d = 7$ ($z_7 = \frac{-3 + i\sqrt{7}}{4}$) all $28$ unitaries lie purely in $\Q(\omega_7)$ via the Gauss sum
   \[
     i\sqrt{7} = \omega_7 + \omega_7^2 + \omega_7^4 - \omega_7^3 - \omega_7^5 - \omega_7^6.
   \]
@@ -365,7 +368,7 @@ For Family~II, let $H$ be a symmetric Hadamard matrix of order $n \equiv 0 \pmod
   \begin{equation}
     d \in \{5, 9, 13, 17, 29, 61, 109, 125, 157, 173\},
   \end{equation}
-  including the first composite odd dimension $d = 9 = 3^2$ (whose Matrix~A entries simplify without nested radicals to $E_{a,a} = \frac{\sqrt{5}}{3}$ and $E_{a,b} = \frac{3-\sqrt{5}}{24} + i\frac{\sqrt{3}+\sqrt{15}}{24}\tilde{C}_{a,b}$ over $\Q(\sqrt{3},\sqrt{5},i)$) and the prime cube $d = 125 = 5^3$. Together with Theorem~\ref{thm:infinite}, \textbf{every odd dimension $3 \le d \le 19$ is completely resolved}.
+  including the radical-clean composite case $d = 9 = 3^2$ (whose Matrix~A entries simplify without nested radicals to $E_{a,a} = \frac{\sqrt{5}}{3}$ and $E_{a,b} = \frac{3-\sqrt{5}}{24} + i\frac{\sqrt{3}+\sqrt{15}}{24}\tilde{C}_{a,b}$ over $\Q(\sqrt{3},\sqrt{5},i)$) and explicit closed-form cases beyond the $d \le 67$ interval-arithmetic range of~\cite{Ma26}, such as the prime cube $d = 125 = 5^3$ and primes $d = 109, 157, 173$. Together with Theorem~\ref{thm:infinite}, \textbf{every odd dimension $3 \le d \le 19$ is resolved in explicit closed form}.
 \end{enumerate}
 \end{theorem}
 
@@ -486,10 +489,13 @@ The Two-Matrix Reduction (Theorem~\ref{thm:two-matrix}) isolates the complete re
   \item[\textup{(B)}] For every integer $m \ge 1$, the rank-$2$ doubly stochastic matrix $B_m = \frac{1}{2m+1}\bigl[\begin{smallmatrix} m+1 & \mathbf{1}_m^{\mathsf{T}} \\ \mathbf{1}_m & 2 J_m \end{smallmatrix}\bigr]$ is \emph{unistochastic}.
 \end{enumerate}
 \end{conjecture}
-In addition to our closed-form proofs for all odd $3 \le d \le 19$ and $d = 23$, reproducible Gauss--Newton optimization in \texttt{scripts/audit\_all\_constructions.py} finds circulant solutions to~(A) and~(B) and full $r_d$-unitary reconstructions of $\Phi_d$ to machine precision ($\le 10^{-13}$) for the remaining open odd dimensions $d = 21$ and $d = 25$, confirming the conjecture across every odd $3 \le d \le 25$. Proving~(A) and~(B) universally---whether by combinatorial designs, symplectic Lagrangian intersection methods analogous to Idel--Wolf's unitary Sinkhorn theorem~\cite{IW15}, or algebraic phase constructions---would settle the Girard et al.\ conjecture in full generality.
+In addition to our closed-form proofs for all odd $3 \le d \le 19$, $d = 23$, and explicit cases up to $d = 173$, reproducible Gauss--Newton optimization in \texttt{scripts/audit\_all\_constructions.py} finds circulant solutions to~(A) and~(B) and full $r_d$-unitary reconstructions of $\Phi_d$ to machine precision ($\le 10^{-13}$) for $d = 21$ and $d = 25$ (consistent with the interval-arithmetic certification of all odd $3 \le d \le 67$ in~\cite{Ma26}). Proving~(A) and~(B) universally---whether by combinatorial designs, symplectic Lagrangian intersection methods analogous to Idel--Wolf's unitary Sinkhorn theorem~\cite{IW15}, or algebraic phase constructions---would settle the Girard et al.\ conjecture in full generality.
+
+\paragraph{Acknowledgments.}
+We thank Chi-Kwong Li for promptly sharing his unpublished note~\cite{Li26} and for bringing Q.~Ma's preprint~\cite{Ma26} to our attention.
 
 {\small
-\begin{thebibliography}{9}
+\begin{thebibliography}{10}
 \bibitem{GLL22}
 M.~Girard, D.~Leung, J.~Levick, C.-K.~Li, V.~Paulsen, Y.~T.~Poon, and J.~Watrous,
 ``On the Mixed-Unitary Rank of Quantum Channels,''
@@ -525,6 +531,16 @@ M.~Idel and M.~M.~Wolf,
 ``Sinkhorn normal form for unitary matrices,''
 \emph{Linear Algebra and its Applications} \textbf{471}, 76--84 (2015),
 \href{https://arxiv.org/abs/1408.5728}{arXiv:1408.5728}.
+
+\bibitem{Ma26}
+Q.~Ma,
+``Orthogonal bases of symmetric unitary matrices in odd dimensions and the mixed-unitary rank of the symmetric Werner--Holevo channel,''
+preprint, Hexagon \texttt{2611.00505v1} (November 2026).
+
+\bibitem{Li26}
+C.-K.~Li,
+``Constructing orthogonal symmetric unitary bases: Odd dimensions, commuting classes, and nonlinear descent,''
+unpublished note / private communication (2026).
 \end{thebibliography}
 }
 
