@@ -38,7 +38,7 @@
 \newcommand{\T}{\mathbb{T}}
 
 \title{\textbf{Explicit Optimal Random-Unitary Decompositions of Symmetric Werner--Holevo Channels in Infinite Prime and Composite Odd Dimensions}}
-\author{BrightBurrow Labs\\\small\url{https://brightburrowlabs.com} \;\textbar\; \texttt{support@brightburrow.org}}
+\author{BrightBurrow Labs\\\small\url{https://brightburrowlabs.com} \;\textbar\; \texttt{research@brightburrowlabs.com}}
 \date{December 2026}
 
 \begin{document}
@@ -433,7 +433,7 @@ Numerically, Newton continuation from $(b^*, s^*)$ converges cleanly all the way
 \section{Formal Verification in Lean 4 and Numerical Audit}
 \label{sec:verification}
 
-To ensure zero algebraic slips, we independently audited every theorem at two levels (complete artifact archived at \href{https://doi.org/10.5281/zenodo.25528397}{doi:10.5281/zenodo.25528397} and \url{https://github.com/brightburrow/werner-holevo-odd-rank}):
+To ensure zero algebraic slips, we independently audited every theorem at two levels; the complete artifact is archived on Zenodo (Concept DOI \href{https://doi.org/10.5281/zenodo.25528396}{doi:10.5281/zenodo.25528396}; v1.1.0: \href{https://doi.org/10.5281/zenodo.25539290}{doi:10.5281/zenodo.25539290}) and on GitHub at \url{https://github.com/brightburrow/werner-holevo-odd-rank}:
 \begin{enumerate}
   \item \textbf{Standalone Pure Lean~4 Verification (\texttt{lean/WernerHolevoOdd.lean}):} Compiled under Lean~4 \texttt{v4.33.1} with \emph{zero Mathlib}, \emph{zero custom axioms}, \emph{zero \texttt{sorry}/\texttt{admit}}, \emph{zero \texttt{native\_decide}}, and \emph{zero \texttt{set\_option}}. Using exact integer rings $\Z[\omega_3, i\sqrt{15}]$ (scaled by $12$), $\Z[\omega_5, i\sqrt{15}]$ (scaled by $20$), pure $\Z[\omega_7]$ (scaled by $28$), and $\Z[\sqrt{3}, \sqrt{5}, i]$ (scaled by $24$ and $8$), the kernel verifies:
   \begin{itemize}
@@ -441,7 +441,7 @@ To ensure zero algebraic slips, we independently audited every theorem at two le
     \item exact symmetry, unitarity, and entry moduli of Matrix~A ($9 \times 9$) and unimodularity, Gram matrix, and row-sum norm of Matrix~B ($4 \times 4$) for the first composite odd case $d = 9$;
     \item universal algebraic bounds and identities for Theorems~\ref{thm:two-matrix}, \ref{thm:2A1}, \ref{thm:2A2}, \ref{thm:2B-odd}, \ref{thm:2B-even}(iv) (including exact feasibility $1 \le t \le 11$ and infeasibility $t \ge 12$), and Theorem~\ref{thm:L3-ift}.
   \end{itemize}
-  \item \textbf{Exhaustive Python Audit (\texttt{scripts/audit\_all\_constructions.py}):} Executed under \texttt{python3 -W error}, confirming machine-precision residuals ($\le 10^{-12}$) across $28$ explicit closed-form dimensions up to $d = 173$ ($r = 15{,}051$ unitaries; Table~\ref{tab:audit}), $80$-digit \texttt{mpmath} verification of Theorem~\ref{thm:L3-ift} ($\le 1.4 \times 10^{-79}$), and reproducible numerical circulant solutions for $d = 21, 25$.
+  \item \textbf{Exhaustive Python Audit (\texttt{scripts/audit\_all\_constructions.py}):} Executed under \texttt{python3 -W error}, confirming machine-precision residuals ($\le 10^{-12}$) across $26$ unique exact closed-form dimensions ($28$ closed-form construction audits, with $d = 5, 7$ audited under two constructions each) up to $d = 173$ ($r = 15{,}051$ unitaries; Table~\ref{tab:audit}), $80$-digit \texttt{mpmath} verification of Theorem~\ref{thm:L3-ift} ($\le 1.4 \times 10^{-79}$), and reproducible numerical circulant solutions for $d = 21, 25$ ($28$ unique dimensions in total).
 \end{enumerate}
 
 \begin{table}[t]

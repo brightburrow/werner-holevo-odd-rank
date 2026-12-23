@@ -1,6 +1,6 @@
 # Explicit Optimal Random-Unitary Decompositions of Symmetric Werner--Holevo Channels in Infinite Prime and Composite Odd Dimensions
 
-**BrightBurrow Labs** — <https://brightburrowlabs.com> — `support@brightburrow.org`
+**BrightBurrow Labs** — <https://brightburrowlabs.com> — `research@brightburrowlabs.com`
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25539290.svg)](https://doi.org/10.5281/zenodo.25539290)
 [![Concept DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25528396.svg)](https://doi.org/10.5281/zenodo.25528396)
@@ -24,8 +24,8 @@ This repository contains the complete paper (v1.1.0), standalone pure Lean 4 (`v
 ## Repository Contents
 
 - `paper/main.tex`, `paper/main.pdf`: Full self-contained manuscript.
-- `lean/WernerHolevoOdd.lean`: Standalone pure Lean 4 (`v4.33.1`, zero Mathlib, zero `sorry`/`admit`/`axiom`/`native_decide`/`set_option`) formal verification of exact certificates for $d = 3, 5, 7, 9$ and universal algebraic inequalities for Theorems 1–4.
-- `scripts/audit_all_constructions.py`: Exhaustive `python3 -W error` verification across 28 dimensions up to $d = 173$ ($r = 15{,}051$ unitaries) plus 80-digit `mpmath` audit of Theorem 4.
+- `lean/WernerHolevoOdd.lean`: Standalone pure Lean 4 (`v4.33.1`, zero Mathlib, zero `sorry`/`admit`/`axiom`/`native_decide`/`set_option`) formal verification of exact certificates for $d = 3, 5, 7, 9$ and universal algebraic inequalities for Theorems 2.2, 3.1–3.4, 4.1–4.2, and 5.1.
+- `scripts/audit_all_constructions.py`: Exhaustive `python3 -W error` verification across 26 unique exact closed-form dimensions (28 closed-form construction audits, with $d = 5, 7$ audited under two constructions each) up to $d = 173$ ($r = 15{,}051$ unitaries), plus 2 numerical circulant solutions ($d = 21, 25$; 28 unique dimensions total) and an 80-digit `mpmath` audit of Theorem 5.1.
 - `scripts/generate_figures.py`: Generates `paper/figures/overview.pdf` and `paper/figures/overview.png`.
 - `verify.sh`: One-command full verification pipeline (Lean 4 kernel check + Python `-W error` audit + figure generation + TeX build).
 - `SHA256SUMS.txt`: Cryptographic checksums for all artifacts.

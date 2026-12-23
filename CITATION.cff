@@ -4,10 +4,14 @@ title: "Explicit Optimal Random-Unitary Decompositions of Symmetric Werner-Holev
 authors:
   - name: "BrightBurrow Labs"
     website: "https://brightburrowlabs.com"
-    email: "support@brightburrow.org"
+    email: "research@brightburrowlabs.com"
 date-released: "2026-12-22"
 version: "1.1.0"
 doi: "10.5281/zenodo.25539290"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25528396"
+    description: "Concept DOI representing all versions on Zenodo"
 license: "MIT"
 url: "https://brightburrowlabs.com"
 repository-code: "https://github.com/brightburrow/werner-holevo-odd-rank"
